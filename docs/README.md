@@ -21,7 +21,7 @@ Welcome to the technical specification, system architecture, and operational run
 
 ---
 
-## 🚀 Recent Architecture & Reliability Specifications (v2.4)
+## 🚀 Recent Architecture & Reliability Specifications (v2.5)
 
 The following architectural specifications and operational runbooks have been ratified into the engineering standard:
 
@@ -51,3 +51,5 @@ The following architectural specifications and operational runbooks have been ra
     Live bus stop waypoint state machines, GPS telemetry schemas, multi-vendor order decomposition, and digital token issuance runbooks.
 13. **[Student Lifecycle & Placement Intelligence Engine](./architecture/student-lifecycle-and-placement-engine.md)**  
     Four-year degree readiness mathematical modeling, multi-variable placement tier classification, and faculty consultation dispatch protocols.
+14. **[Academic Knowledge Engine & Campus Copilot Runtime](./architecture/academic-resource-and-copilot-engine.md)**  
+    Offline-first study shelf hydration lifecycle, in-memory course module filtering, natural language intent classification, and cross-module deep linking.
