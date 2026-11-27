@@ -6,6 +6,7 @@ import { SubjectGrid, SubjectCard } from "@/components/ui/SubjectGrid";
 import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import cardEbooks from "@/assets/card-ebooks.jpg";
 
 const subjects = [
@@ -356,11 +357,20 @@ const gridSubjects = [
 ];
 
 const EBooks = () => {
+  const { toast } = useToast();
   const [selectedBook, setSelectedBook] = useState<any>(null);
   const [selectedFaculty, setSelectedFaculty] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("Notes");
-  const [bookmarks, setBookmarks] = useState<any[]>([]);
+  const [moduleSearch, setModuleSearch] = useState("");
+  const [bookmarks, setBookmarks] = useState<any[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_academic_bookmarks");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [recentViews, setRecentViews] = useState<any[]>(() => {
     try {
@@ -372,11 +382,20 @@ const EBooks = () => {
   });
 
   useEffect(() => {
-    localStorage.setItem("universe_recent_views", JSON.stringify(recentViews));
+    try {
+      localStorage.setItem("universe_academic_bookmarks", JSON.stringify(bookmarks));
+    } catch {}
+  }, [bookmarks]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("universe_recent_views", JSON.stringify(recentViews));
+    } catch {}
   }, [recentViews]);
 
   const handleSelectBook = (book: any) => {
     setSelectedBook(book);
+    setModuleSearch("");
     if (!book) return;
     setRecentViews(prev => {
       const filtered = prev.filter(b => b.id !== book.id || b.type !== 'book');
@@ -410,6 +429,14 @@ const EBooks = () => {
       return [newView, ...filtered].slice(0, 5);
     });
   };
+
+  const handleClearRecentViews = () => {
+    setRecentViews([]);
+    toast({
+      title: "History Cleared",
+      description: "Recently viewed materials have been cleared from memory.",
+    });
+  };
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [viewAllSubjects, setViewAllSubjects] = useState(false);
   const [viewAllFaculties, setViewAllFaculties] = useState(false);
@@ -436,7 +463,10 @@ const EBooks = () => {
 
   // Reset tab when modal opens
   useEffect(() => {
-    if (selectedBook) setActiveTab("Notes");
+    if (selectedBook) {
+      setActiveTab("Notes");
+      setModuleSearch("");
+    }
   }, [selectedBook]);
 
   const toggleBookmark = () => {
@@ -444,8 +474,16 @@ const EBooks = () => {
     const isBookmarked = bookmarks.some(b => b.id === selectedBook.id);
     if (isBookmarked) {
       setBookmarks(bookmarks.filter(b => b.id !== selectedBook.id));
+      toast({
+        title: "Bookmark Removed",
+        description: `${selectedBook.title} removed from saved materials.`,
+      });
     } else {
       setBookmarks([...bookmarks, { ...selectedBook, facultyName: selectedFaculty?.name }]);
+      toast({
+        title: "Bookmarked to Study Shelf 📚",
+        description: `${selectedBook.title} (${selectedBook.code || ""}) saved for offline study.`,
+      });
     }
   };
 
@@ -838,7 +876,17 @@ const EBooks = () => {
         {/* Recent Books */}
         {filteredRecentBooks.length > 0 && (
           <section className="py-6 px-4 md:px-6">
-            <h2 className="font-display font-bold text-xl mb-4">Recently Viewed</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display font-bold text-xl">Recently Viewed</h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleClearRecentViews}
+                className="text-xs text-muted-foreground hover:text-foreground h-8 px-2.5 cursor-pointer"
+              >
+                Clear History
+              </Button>
+            </div>
             <div className="grid gap-4">
               {filteredRecentBooks.map((view, idx) => (
                 <div
@@ -922,32 +970,49 @@ const EBooks = () => {
                 <div className="space-y-4">
                   {activeTab === "Notes" && (
                     <div className="glass-card p-4 animate-fade-in">
-                      <h3 className="font-semibold mb-2">Available Notes</h3>
+                      <div className="flex items-center justify-between mb-3 gap-2">
+                        <h3 className="font-semibold text-sm">Available Course Units & Notes</h3>
+                        {selectedBook.modules && (
+                          <div className="relative w-48">
+                            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                            <input
+                              type="text"
+                              placeholder="Filter units..."
+                              value={moduleSearch}
+                              onChange={(e) => setModuleSearch(e.target.value)}
+                              className="w-full bg-white/[0.04] border border-white/10 rounded-lg pl-8 pr-2 py-1 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                            />
+                          </div>
+                        )}
+                      </div>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         {selectedBook.modules ? (
-                          selectedBook.modules.map((module: any, idx: number) => (
+                          selectedBook.modules
+                            .filter((module: any) => module.title.toLowerCase().includes(moduleSearch.toLowerCase()))
+                            .map((module: any, idx: number) => (
                             <li key={idx}>
                               <a
                                 href={module.path}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50"
+                                className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50 group"
                               >
-                                <FileText className="w-4 h-4" />
-                                {module.title}
+                                <FileText className="w-4 h-4 text-primary shrink-0" />
+                                <span className="flex-1 truncate">{module.title}</span>
+                                <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">Open PDF →</span>
                               </a>
                             </li>
                           ))
                         ) : (
                           <>
                             <li className="flex items-center gap-2">
-                              <FileText className="w-4 h-4" /> Unit 1 - Introduction
+                              <FileText className="w-4 h-4 text-primary" /> Unit 1 - Introduction
                             </li>
                             <li className="flex items-center gap-2">
-                              <FileText className="w-4 h-4" /> Unit 2 - Core Concepts
+                              <FileText className="w-4 h-4 text-primary" /> Unit 2 - Core Concepts
                             </li>
                             <li className="flex items-center gap-2">
-                              <FileText className="w-4 h-4" /> Unit 3 - Advanced Topics
+                              <FileText className="w-4 h-4 text-primary" /> Unit 3 - Advanced Topics
                             </li>
                           </>
                         )}
@@ -957,19 +1022,36 @@ const EBooks = () => {
 
                   {activeTab === "Questions" && (
                     <div className="glass-card p-4 animate-fade-in">
-                      <h3 className="font-semibold mb-3">Question Bank</h3>
+                      <div className="flex items-center justify-between mb-3 gap-2">
+                        <h3 className="font-semibold text-sm">Question Bank & Previous Papers</h3>
+                        {selectedBook.questions && selectedBook.questions.length > 0 && (
+                          <div className="relative w-48">
+                            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                            <input
+                              type="text"
+                              placeholder="Filter PYQs..."
+                              value={moduleSearch}
+                              onChange={(e) => setModuleSearch(e.target.value)}
+                              className="w-full bg-white/[0.04] border border-white/10 rounded-lg pl-8 pr-2 py-1 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                            />
+                          </div>
+                        )}
+                      </div>
                       {selectedBook.questions && selectedBook.questions.length > 0 ? (
                         <ul className="space-y-2 text-sm text-muted-foreground">
-                          {selectedBook.questions.map((q: any, idx: number) => (
+                          {selectedBook.questions
+                            .filter((q: any) => q.title.toLowerCase().includes(moduleSearch.toLowerCase()))
+                            .map((q: any, idx: number) => (
                             <li key={idx}>
                               <a
                                 href={q.path}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50"
+                                className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50 group"
                               >
-                                <BookOpen className="w-4 h-4" />
-                                {q.title}
+                                <BookOpen className="w-4 h-4 text-primary shrink-0" />
+                                <span className="flex-1 truncate">{q.title}</span>
+                                <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">View Paper →</span>
                               </a>
                             </li>
                           ))}
