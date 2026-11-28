@@ -1,34 +1,216 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { BottomNav } from "./BottomNav";
 import { AIConcierge } from "../ai/AIConcierge";
-import { X, User, Mail, Lock, LogIn, LogOut, Plus, ShieldCheck } from "lucide-react";
+import {
+  X,
+  User,
+  Mail,
+  Lock,
+  LogIn,
+  LogOut,
+  Plus,
+  ShieldCheck,
+  Search,
+  Bell,
+  Check,
+  Clock,
+  Bus,
+  Coffee,
+  BookOpen,
+  Target,
+  Users,
+  Compass,
+  ArrowRight,
+  Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 
 interface MainLayoutProps {
   children: ReactNode;
 }
 
+interface CommandItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: "Hubs & Portals" | "Campus Actions";
+  path: string;
+  icon: any;
+}
+
+interface CampusNotification {
+  id: number;
+  title: string;
+  message: string;
+  time: string;
+  unread: boolean;
+  type: "transit" | "placement" | "dining" | "academic";
+  actionPath: string;
+}
+
+const defaultCommands: CommandItem[] = [
+  { id: "dash", title: "Campus Dashboard", subtitle: "Unified overview & live pulse", category: "Hubs & Portals", path: "/", icon: Compass },
+  { id: "ebooks", title: "E-Books & Academic Hub", subtitle: "Course notes, unit PPTs & CGPA engine", category: "Hubs & Portals", path: "/ebooks", icon: BookOpen },
+  { id: "faculty", title: "Faculty Directory", subtitle: "120+ professors, cabins & consultation booking", category: "Hubs & Portals", path: "/faculty", icon: Users },
+  { id: "food", title: "Campus Food Court", subtitle: "Mayuri, Bistro, UnderBelly live menus & tokens", category: "Hubs & Portals", path: "/food", icon: Coffee },
+  { id: "transport", title: "Transport Hub", subtitle: "Live GPS bus telemetry & driver directory", category: "Hubs & Portals", path: "/transport", icon: Bus },
+  { id: "career", title: "Career & Placement Hub", subtitle: "Recruitment benchmarks & GPA eligibility predictor", category: "Hubs & Portals", path: "/career", icon: Target },
+  { id: "journey", title: "Roadmap & Student Journey", subtitle: "4-year undergraduate milestone tracker", category: "Hubs & Portals", path: "/journey", icon: Sparkles },
+  
+  // Quick Actions
+  { id: "act-gpa", title: "Calculate CGPA & Academic Distinction", subtitle: "10-point credit weighting calculator", category: "Campus Actions", path: "/ebooks", icon: BookOpen },
+  { id: "act-bus", title: "Track Route A Shuttle Arrival", subtitle: "Arriving at Main Gate Security in 3m", category: "Campus Actions", path: "/transport", icon: Bus },
+  { id: "act-food", title: "Order Contactless Meal Token", subtitle: "Express pickup counter token issuance", category: "Campus Actions", path: "/food", icon: Coffee },
+  { id: "act-fac", title: "Book Faculty Consultation", subtitle: "Reserve 1-on-1 thesis & project guidance slot", category: "Campus Actions", path: "/faculty", icon: Users },
+  { id: "act-cut", title: "Check Microsoft Placement Cutoff", subtitle: "View OA rounds & required CGPA threshold", category: "Campus Actions", path: "/career", icon: Target },
+];
+
+const initialNotifications: CampusNotification[] = [
+  {
+    id: 1,
+    title: "Route A Shuttle Approaching",
+    message: "Bus TN 01 AB 1234 is 3 minutes away from Main Gate Terminal.",
+    time: "2 mins ago",
+    unread: true,
+    type: "transit",
+    actionPath: "/transport",
+  },
+  {
+    id: 2,
+    title: "Dream Placement Alert",
+    message: "Microsoft & Google placement interview roadmaps are now live.",
+    time: "1 hour ago",
+    unread: true,
+    type: "placement",
+    actionPath: "/career",
+  },
+  {
+    id: 3,
+    title: "Food Court Express Specials",
+    message: "Chef's specials ready at Mayuri and Bistro with 15-minute pickup.",
+    time: "3 hours ago",
+    unread: false,
+    type: "dining",
+    actionPath: "/food",
+  },
+];
+
 export function MainLayout({ children }: MainLayoutProps) {
+  const navigate = useNavigate();
   const [isSignInModalOpen, setIsSignInModalOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
-  const [userEmail, setUserEmail] = useState("");
+  
+  // Persistent Auth State
+  const [isUserLoggedIn, setIsUserLoggedIn] = useState(() => {
+    try {
+      return !!localStorage.getItem("universe_auth_user");
+    } catch {
+      return false;
+    }
+  });
+
+  const [userEmail, setUserEmail] = useState(() => {
+    try {
+      const saved = localStorage.getItem("universe_auth_user");
+      return saved ? JSON.parse(saved).email : "";
+    } catch {
+      return "";
+    }
+  });
+
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
+
+  // Global Command Palette State
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const commandInputRef = useRef<HTMLInputElement>(null);
+
+  // Notification Center State
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<CampusNotification[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_campus_notifications");
+      return saved ? JSON.parse(saved) : initialNotifications;
+    } catch {
+      return initialNotifications;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("universe_campus_notifications", JSON.stringify(notifications));
+    } catch {}
+  }, [notifications]);
+
+  // Global Keyboard Shortcuts (Ctrl+K / Cmd+K and Esc)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setIsCommandOpen(false);
+        setIsNotificationsOpen(false);
+        setIsSignInModalOpen(false);
+        setIsProfileDropdownOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (isCommandOpen) {
+      setCommandQuery("");
+      setSelectedIdx(0);
+      setTimeout(() => commandInputRef.current?.focus(), 50);
+    }
+  }, [isCommandOpen]);
+
+  const filteredCommands = defaultCommands.filter((cmd) =>
+    cmd.title.toLowerCase().includes(commandQuery.toLowerCase()) ||
+    cmd.subtitle.toLowerCase().includes(commandQuery.toLowerCase()) ||
+    cmd.category.toLowerCase().includes(commandQuery.toLowerCase())
+  );
+
+  const executeCommand = (cmd: CommandItem) => {
+    setIsCommandOpen(false);
+    navigate(cmd.path);
+  };
+
+  const handleCommandKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIdx((prev) => (prev + 1) % (filteredCommands.length || 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIdx((prev) => (prev - 1 + filteredCommands.length) % (filteredCommands.length || 1));
+    } else if (e.key === "Enter" && filteredCommands[selectedIdx]) {
+      e.preventDefault();
+      executeCommand(filteredCommands[selectedIdx]);
+    }
+  };
 
   const handleSignOut = () => {
     setIsUserLoggedIn(false);
     setUserEmail("");
     setIsProfileDropdownOpen(false);
+    try {
+      localStorage.removeItem("universe_auth_user");
+    } catch {}
     toast.success("Successfully signed out!");
   };
 
-  const getInitials = (email: string) => email ? email.charAt(0).toUpperCase() : "U";
+  const getInitials = (email: string) => (email ? email.charAt(0).toUpperCase() : "U");
 
   const getFirstName = (email: string) => {
     if (!email) return "User";
-    const namePart = email.split('@')[0].split('.')[0].replace(/[0-9]/g, '');
+    const namePart = email.split("@")[0].split(".")[0].replace(/[0-9]/g, "");
     return namePart.charAt(0).toUpperCase() + namePart.slice(1);
   };
 
@@ -38,93 +220,174 @@ export function MainLayout({ children }: MainLayoutProps) {
       toast.error("Please enter both email and password.");
       return;
     }
-    // Simulate auth success
+    // Simulate persistent authentication
     setIsUserLoggedIn(true);
     setUserEmail(emailInput);
     setIsSignInModalOpen(false);
-    toast.success("Successfully signed in!");
+    try {
+      localStorage.setItem("universe_auth_user", JSON.stringify({ email: emailInput, signedInAt: Date.now() }));
+    } catch {}
+    toast.success(`Welcome back, ${getFirstName(emailInput)}!`);
   };
 
-  const handleLoginClick = () => {
-    toast.info("Login functionality coming soon. Please use Sign In for now.");
+  const markAllNotificationsAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    toast.success("All campus notifications marked as read.");
   };
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
 
   return (
     <div className="flex min-h-screen w-full bg-background selection:bg-primary/20">
       <Sidebar />
       <main className="flex-1 pb-20 md:pb-0 overflow-x-hidden relative">
         {/* Sleek Top Navigation Action Bar */}
-        <div className="absolute top-4 right-4 md:top-6 md:right-6 z-[60] flex items-center gap-3 animate-fade-in">
+        <div className="absolute top-4 right-4 md:top-6 md:right-6 z-[60] flex items-center gap-2.5 animate-fade-in">
+          {/* Quick Omnisearch Command Palette Trigger */}
+          <button
+            onClick={() => setIsCommandOpen(true)}
+            aria-label="Search Uni-Verse (Ctrl+K)"
+            className="nav-glass-bar px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-lg border border-white/10 text-muted-foreground hover:text-foreground text-xs transition-all hover:border-white/20 hover:bg-white/[0.04] cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5 text-primary" />
+            <span className="hidden sm:inline font-medium">Search Uni-Verse...</span>
+            <kbd className="hidden sm:inline-flex text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded border border-white/10 text-muted-foreground">
+              ⌘K
+            </kbd>
+          </button>
+
+          {/* Campus Alerts & Notification Center */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setIsNotificationsOpen(!isNotificationsOpen);
+                setIsProfileDropdownOpen(false);
+              }}
+              aria-label="Campus Notifications"
+              className="w-9 h-9 rounded-2xl nav-glass-bar border border-white/10 hover:border-white/20 flex items-center justify-center text-muted-foreground hover:text-foreground transition-all relative cursor-pointer"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary ring-2 ring-background animate-pulse" />
+              )}
+            </button>
+
+            {/* Notification Flyout */}
+            {isNotificationsOpen && (
+              <div className="absolute top-12 right-0 w-80 md:w-96 sleek-card border border-white/10 shadow-2xl flex flex-col p-3 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.06]">
+                  <div className="flex items-center gap-2">
+                    <span className="font-display font-semibold text-xs tracking-tight">Campus Advisories</span>
+                    {unreadCount > 0 && (
+                      <span className="px-1.5 py-0.2 text-[9px] font-bold rounded-md bg-primary/20 text-primary border border-primary/30">
+                        {unreadCount} New
+                      </span>
+                    )}
+                  </div>
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={markAllNotificationsAsRead}
+                      className="text-[10px] text-primary hover:underline font-medium cursor-pointer"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-2 max-h-72 overflow-y-auto scrollbar-hide">
+                  {notifications.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => {
+                        setIsNotificationsOpen(false);
+                        navigate(item.actionPath);
+                      }}
+                      className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                        item.unread
+                          ? "bg-primary/5 border-primary/20 hover:border-primary/40"
+                          : "bg-white/[0.02] border-white/5 hover:border-white/10 opacity-75"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-semibold text-foreground text-[11px]">{item.title}</span>
+                        <span className="text-[9px] text-muted-foreground flex items-center gap-1 font-mono">
+                          <Clock className="w-2.5 h-2.5" />
+                          {item.time}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">{item.message}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Profile / Sign In Section */}
           {isUserLoggedIn ? (
             <div className="relative">
-              <button 
-                aria-label="Toggle profile menu" 
-                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#2e6b36] to-[#43964d] hover:brightness-110 flex items-center justify-center text-white text-base font-semibold shadow-lg transition-all border-2 border-white/20 focus:border-primary/50 select-none cursor-pointer"
+              <button
+                aria-label="Toggle profile menu"
+                onClick={() => {
+                  setIsProfileDropdownOpen(!isProfileDropdownOpen);
+                  setIsNotificationsOpen(false);
+                }}
+                className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-primary to-accent hover:brightness-110 flex items-center justify-center text-primary-foreground text-sm font-semibold shadow-lg transition-all border border-white/20 focus:border-primary/50 select-none cursor-pointer"
               >
                 {getInitials(userEmail)}
               </button>
 
               {isProfileDropdownOpen && (
-                <div className="absolute top-14 right-0 w-80 md:w-[22rem] sleek-card border border-white/10 shadow-2xl flex flex-col p-2 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
+                <div className="absolute top-12 right-0 w-80 md:w-[22rem] sleek-card border border-white/10 shadow-2xl flex flex-col p-2 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
                   <div className="p-4 flex flex-col items-center relative">
-                    <button 
+                    <button
                       onClick={() => setIsProfileDropdownOpen(false)}
-                      className="absolute top-2 right-2 p-1.5 hover:bg-white/10 rounded-full transition-colors text-muted-foreground hover:text-foreground"
+                      className="absolute top-2 right-2 p-1.5 hover:bg-white/10 rounded-full transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
-                    
+
                     <p className="text-sm font-semibold text-foreground tracking-tight mt-1">{userEmail}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5 mb-5 font-medium">Managed by {userEmail.split('@')[1] || 'vitbhopal.ac.in'}</p>
-                    
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#2e6b36] to-[#43964d] flex items-center justify-center text-white text-2xl font-bold shadow-md mb-3 border-2 border-white/20">
+                    <p className="text-xs text-muted-foreground mt-0.5 mb-5 font-medium">
+                      Managed by {userEmail.split("@")[1] || "vitbhopal.ac.in"}
+                    </p>
+
+                    <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-primary-foreground text-2xl font-bold shadow-md mb-3 border-2 border-white/20">
                       {getInitials(userEmail)}
                     </div>
-                    
+
                     <h2 className="text-xl font-bold text-foreground tracking-tight mb-4">
                       Hi, {getFirstName(userEmail)}!
                     </h2>
-                    
+
                     <button className="px-5 py-2 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-primary transition-all shadow-sm">
-                      Manage Campus Account
+                      Campus Student Profile
                     </button>
                   </div>
-                  
+
                   <div className="flex bg-muted/30 rounded-2xl overflow-hidden border border-white/5 mx-2 mb-2 p-1">
-                    <button className="flex-1 flex items-center justify-center gap-2 py-3 hover:bg-white/[0.06] transition-colors rounded-xl text-xs font-medium text-foreground">
-                      <Plus className="w-4 h-4 text-muted-foreground" />
-                      Add account
-                    </button>
-                    <div className="w-[1px] bg-white/10 my-1.5"></div>
-                    <button 
+                    <button
                       onClick={handleSignOut}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 hover:bg-white/[0.06] transition-colors rounded-xl text-xs font-medium text-destructive hover:text-destructive/90"
+                      className="flex-1 flex items-center justify-center gap-2 py-2.5 hover:bg-destructive/10 transition-colors rounded-xl text-xs font-medium text-destructive cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
-                      Sign out
+                      Sign Out
                     </button>
                   </div>
-                  
-                  <div className="flex items-center justify-center gap-3 py-2.5 text-[11px] text-muted-foreground font-medium">
-                    <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
+
+                  <div className="flex items-center justify-center gap-3 py-2 text-[10px] text-muted-foreground font-medium">
+                    <span className="text-primary font-mono">v2.6 Live</span>
                     <span className="w-1 h-1 rounded-full bg-muted-foreground/40"></span>
-                    <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
+                    <span>Encrypted Session</span>
                   </div>
                 </div>
               )}
             </div>
           ) : (
             <div className="nav-glass-bar px-2 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg border border-white/10">
-              <button 
-                onClick={handleLoginClick}
-                className="px-4 py-2 text-muted-foreground hover:text-foreground font-medium text-xs transition-colors rounded-xl hover:bg-white/[0.04]"
-              >
-                Log In
-              </button>
-              <button 
+              <button
                 onClick={() => setIsSignInModalOpen(true)}
-                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-xs shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-xs shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -132,23 +395,106 @@ export function MainLayout({ children }: MainLayoutProps) {
             </div>
           )}
         </div>
+
         {children}
       </main>
       <BottomNav />
       <AIConcierge />
+
+      {/* Global Command Palette Dialog */}
+      {isCommandOpen && (
+        <div className="fixed inset-0 z-[120] bg-background/80 backdrop-blur-md flex items-start justify-center p-4 pt-16 md:pt-24">
+          <div className="sleek-card w-full max-w-xl animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl overflow-hidden">
+            <div className="p-4 border-b border-white/[0.08] flex items-center gap-3">
+              <Search className="w-4 h-4 text-primary shrink-0" />
+              <input
+                ref={commandInputRef}
+                type="text"
+                placeholder="Type a command or search portals, buses, cutoffs..."
+                value={commandQuery}
+                onChange={(e) => {
+                  setCommandQuery(e.target.value);
+                  setSelectedIdx(0);
+                }}
+                onKeyDown={handleCommandKeyDown}
+                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none font-medium"
+              />
+              <button
+                onClick={() => setIsCommandOpen(false)}
+                className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto p-2 space-y-1 scrollbar-hide">
+              {filteredCommands.map((cmd, i) => (
+                <div
+                  key={cmd.id}
+                  onClick={() => executeCommand(cmd)}
+                  className={`p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${
+                    selectedIdx === i
+                      ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                      : "hover:bg-white/[0.04] text-foreground"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
+                        selectedIdx === i
+                          ? "bg-primary-foreground/15 border-white/20 text-primary-foreground"
+                          : "bg-white/[0.03] border-white/10 text-primary"
+                      }`}
+                    >
+                      <cmd.icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-xs truncate">{cmd.title}</p>
+                      <p
+                        className={`text-[10px] truncate ${
+                          selectedIdx === i ? "text-primary-foreground/80" : "text-muted-foreground"
+                        }`}
+                      >
+                        {cmd.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      selectedIdx === i ? "text-primary-foreground" : "text-muted-foreground"
+                    }`}
+                  />
+                </div>
+              ))}
+
+              {filteredCommands.length === 0 && (
+                <div className="p-8 text-center text-xs text-muted-foreground">
+                  No commands or portals found matching "{commandQuery}".
+                </div>
+              )}
+            </div>
+
+            <div className="p-2.5 border-t border-white/[0.06] bg-white/[0.01] flex items-center justify-between text-[10px] text-muted-foreground">
+              <span>Navigate with <kbd className="font-mono bg-white/10 px-1 rounded">↑</kbd> <kbd className="font-mono bg-white/10 px-1 rounded">↓</kbd></span>
+              <span>Execute with <kbd className="font-mono bg-white/10 px-1 rounded">↵</kbd></span>
+              <span>Dismiss with <kbd className="font-mono bg-white/10 px-1 rounded">esc</kbd></span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modern Sleek Sign In Modal */}
       {isSignInModalOpen && (
         <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="sleek-card w-full max-w-md p-6 md:p-8 animate-scale-in relative border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
             <button
-              aria-label="Close modal" 
+              aria-label="Close modal"
               onClick={() => setIsSignInModalOpen(false)}
-              className="absolute top-4 right-4 p-2 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+              className="absolute top-4 right-4 p-2 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
-            
+
             <div className="text-center mb-6">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/25 to-primary/10 text-primary flex items-center justify-center mx-auto mb-3 border border-primary/25 shadow-inner">
                 <User className="w-6 h-6" aria-hidden="true" />
@@ -159,7 +505,9 @@ export function MainLayout({ children }: MainLayoutProps) {
 
             <form onSubmit={handleSignIn} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">College Email</label>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                  College Email
+                </label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                   <input
@@ -174,7 +522,9 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Password</label>
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+                  Password
+                </label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                   <input
@@ -191,7 +541,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   Sign In Securely
