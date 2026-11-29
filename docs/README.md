@@ -21,7 +21,7 @@ Welcome to the technical specification, system architecture, and operational run
 
 ---
 
-## 🚀 Recent Architecture & Reliability Specifications (v2.6)
+## 🚀 Recent Architecture & Reliability Specifications (v2.7)
 
 The following architectural specifications and operational runbooks have been ratified into the engineering standard:
 
@@ -55,3 +55,5 @@ The following architectural specifications and operational runbooks have been ra
     Offline-first study shelf hydration lifecycle, in-memory course module filtering, natural language intent classification, and cross-module deep linking.
 15. **[Global Command Palette Routing & Campus Notification Bus](./architecture/command-palette-and-notification-bus.md)**  
     Low-latency modal routing via keyboard accelerators (Ctrl+K / ⌘K), fuzzy scoring across campus hubs, persistent auth hydration, and unread notification state machine.
+16. **[Campus Services Persistence, Appointment Lifecycle & Transit Safety Protocols](./architecture/campus-services-persistence-and-safety-bus.md)**  
+    Contactless food token state persistence, atomic re-order trays, faculty consultation appointment bus, and transit emergency SOS dispatch.
