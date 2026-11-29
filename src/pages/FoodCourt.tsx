@@ -16,6 +16,10 @@ import {
   Receipt,
   Trash2,
   Check,
+  History,
+  RotateCcw,
+  Copy,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +64,7 @@ export interface ConfirmedOrder {
   paymentMethod: string;
   timestamp: string;
   prepTime: string;
+  status: "Preparing" | "Ready for Pickup" | "Collected";
 }
 
 const vendors: Vendor[] = [
@@ -153,6 +158,17 @@ const FoodCourt = () => {
   const [activeDietFilter, setActiveDietFilter] = useState<DietFilterType>("All Items");
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
+
+  const [orderHistory, setOrderHistory] = useState<ConfirmedOrder[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_foodcourt_order_history");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const addToCart = (item: MenuItem, vendorName: string) => {
     const existingIndex = cart.findIndex(
@@ -216,9 +232,18 @@ const FoodCourt = () => {
       paymentMethod: selectedPaymentMethod,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       prepTime: "12-15 mins",
+      status: "Preparing",
     };
 
     setConfirmedOrder(newOrder);
+    const updatedHistory = [newOrder, ...orderHistory.filter(o => o.orderId !== newOrder.orderId)].slice(0, 15);
+    setOrderHistory(updatedHistory);
+    try {
+      localStorage.setItem("universe_foodcourt_order_history", JSON.stringify(updatedHistory));
+    } catch {
+      // ignore
+    }
+
     setShowPayment(false);
     setSelectedVendor(null);
     setCart([]);
@@ -227,6 +252,49 @@ const FoodCourt = () => {
       title: "Order Placed Successfully! 🎟️",
       description: `Token #${newOrder.orderId} issued. Collect at ${newOrder.vendorNames.join(", ")}.`,
     });
+  };
+
+  const handleReorder = (order: ConfirmedOrder) => {
+    const updatedCart = [...cart];
+    order.items.forEach((oi) => {
+      const idx = updatedCart.findIndex(
+        (c) => c.item.id === oi.item.id && c.item.name === oi.item.name && c.vendorName === oi.vendorName
+      );
+      if (idx > -1) {
+        updatedCart[idx].quantity += oi.quantity;
+      } else {
+        updatedCart.push({ ...oi });
+      }
+    });
+    setCart(updatedCart);
+    setShowHistoryModal(false);
+    toast({
+      title: "Items Added to Tray",
+      description: `Re-added ${order.items.length} items from Token #${order.orderId}.`,
+    });
+  };
+
+  const handleClearHistory = () => {
+    setOrderHistory([]);
+    try {
+      localStorage.removeItem("universe_foodcourt_order_history");
+    } catch {
+      // ignore
+    }
+    toast({
+      title: "Order History Cleared",
+      description: "Past digital tokens and receipts removed from cache.",
+    });
+  };
+
+  const handleCopyToken = (orderId: string, pin: string) => {
+    navigator.clipboard?.writeText(`Token: #${orderId} | PIN: ${pin}`);
+    setCopiedToken(orderId);
+    toast({
+      title: "Token Details Copied",
+      description: `Token #${orderId} (PIN: ${pin}) copied to clipboard.`,
+    });
+    setTimeout(() => setCopiedToken(null), 2500);
   };
 
   // Filter items for Chef's Specials rail
@@ -280,15 +348,31 @@ const FoodCourt = () => {
               ))}
             </div>
 
-            <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search food, snack or dish..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 h-9 rounded-xl text-xs bg-white/[0.03] border-white/10 focus-visible:ring-primary/40"
-              />
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <div className="relative w-full md:w-72">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search food, snack or dish..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-9 rounded-xl text-xs bg-white/[0.03] border-white/10 focus-visible:ring-primary/40"
+                />
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowHistoryModal(true)}
+                className="rounded-xl h-9 px-3 text-xs border-white/10 hover:bg-white/[0.06] shrink-0 flex items-center gap-1.5"
+              >
+                <History className="w-3.5 h-3.5 text-primary" />
+                <span>Orders</span>
+                {orderHistory.length > 0 && (
+                  <span className="w-4 h-4 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
+                    {orderHistory.length}
+                  </span>
+                )}
+              </Button>
             </div>
           </div>
         </section>
@@ -646,7 +730,7 @@ const FoodCourt = () => {
               </div>
 
               {/* Big Token Display Card */}
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-transparent border border-primary/25 text-center my-4">
+              <div className="p-5 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-transparent border border-primary/25 text-center my-4 relative">
                 <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
                   Express Pickup Token
                 </span>
@@ -656,9 +740,22 @@ const FoodCourt = () => {
                 <p className="text-xs text-muted-foreground">
                   Counter Verification PIN: <strong className="text-foreground font-mono">{confirmedOrder.pickupPin}</strong>
                 </p>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mt-3">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Est. Prep Time: {confirmedOrder.prepTime}</span>
+                <div className="flex items-center justify-center gap-2 mt-3">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Est. Prep Time: {confirmedOrder.prepTime}</span>
+                  </div>
+                  <button
+                    onClick={() => handleCopyToken(confirmedOrder.orderId, confirmedOrder.pickupPin)}
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground border border-white/10 transition-colors"
+                    title="Copy Token & PIN"
+                  >
+                    {copiedToken === confirmedOrder.orderId ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -694,6 +791,130 @@ const FoodCourt = () => {
               >
                 Close & Return to Dining
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Order History & Active Tokens Modal */}
+      {showHistoryModal && (
+        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                    <History className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="font-display font-bold text-xl tracking-tight">Order & Token History</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {orderHistory.length} saved {orderHistory.length === 1 ? "order" : "orders"} in local session cache
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowHistoryModal(false)}
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {orderHistory.length === 0 ? (
+                <div className="py-12 text-center text-muted-foreground space-y-2">
+                  <Receipt className="w-10 h-10 mx-auto text-muted-foreground/40" />
+                  <p className="text-sm font-medium">No previous food court orders recorded</p>
+                  <p className="text-xs text-muted-foreground/70">
+                    Place an order at any campus counter to receive a live digital token.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3.5 mb-6">
+                  {orderHistory.map((order, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/15 transition-all space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-display font-bold text-sm text-primary">
+                              #{order.orderId}
+                            </span>
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-muted-foreground">
+                              PIN: {order.pickupPin}
+                            </span>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              {order.status || "Ready for Pickup"}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">
+                            {order.vendorNames.join(", ")} • {order.timestamp}
+                          </p>
+                        </div>
+                        <span className="font-bold text-sm text-foreground">₹{order.totalAmount}</span>
+                      </div>
+
+                      {/* Items list */}
+                      <div className="text-xs text-muted-foreground flex flex-wrap gap-1.5">
+                        {order.items.map((it, i) => (
+                          <span
+                            key={i}
+                            className="inline-block px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/5 text-[11px]"
+                          >
+                            {it.item.name} ×{it.quantity}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center justify-between pt-2 border-t border-white/[0.04] text-xs">
+                        <button
+                          onClick={() => {
+                            setConfirmedOrder(order);
+                            setShowHistoryModal(false);
+                          }}
+                          className="text-primary hover:underline font-semibold flex items-center gap-1"
+                        >
+                          <Receipt className="w-3.5 h-3.5" />
+                          View Digital Receipt
+                        </button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleReorder(order)}
+                          className="h-8 rounded-xl text-xs border-white/10 hover:bg-white/[0.05] flex items-center gap-1.5"
+                        >
+                          <RotateCcw className="w-3 h-3 text-primary" />
+                          Re-order
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {orderHistory.length > 0 && (
+                <div className="pt-2 flex justify-between items-center border-t border-white/[0.06]">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleClearHistory}
+                    className="text-xs text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 mr-1" />
+                    Clear History
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setShowHistoryModal(false)}
+                    className="rounded-xl text-xs px-4"
+                  >
+                    Close
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>
