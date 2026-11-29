@@ -17,6 +17,7 @@ import {
   Copy,
   UserCheck,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,18 @@ interface FacultyMember {
   specialization: string;
   rating: number;
   officeHours?: string;
+}
+
+export interface BookedConsultation {
+  id: string;
+  facultyId: number;
+  facultyName: string;
+  department: string;
+  cabin: string;
+  slot: string;
+  purpose: string;
+  timestamp: string;
+  status: "Confirmed" | "Completed" | "Cancelled";
 }
 
 const facultyMembers: FacultyMember[] = [
@@ -119,6 +132,16 @@ const Faculty = () => {
   const [isBooking, setIsBooking] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(consultationSlots[0]);
   const [selectedPurpose, setSelectedPurpose] = useState(consultationPurposes[0]);
+  const [showAppointmentsModal, setShowAppointmentsModal] = useState(false);
+
+  const [bookedAppointments, setBookedAppointments] = useState<BookedConsultation[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_faculty_consultations");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const filteredFaculty = useMemo(() => {
     return facultyMembers.filter((faculty) => {
@@ -144,13 +167,61 @@ const Faculty = () => {
   };
 
   const handleConfirmConsultation = () => {
-    if (!selectedFaculty) return;
+    if (!selectedFaculty || !selectedSlot) return;
+
+    const newAppointment: BookedConsultation = {
+      id: `APT-${Math.floor(1000 + Math.random() * 9000)}`,
+      facultyId: selectedFaculty.id,
+      facultyName: selectedFaculty.name,
+      department: selectedFaculty.department,
+      cabin: selectedFaculty.cabin,
+      slot: selectedSlot,
+      purpose: selectedPurpose,
+      timestamp: new Date().toLocaleDateString([], { month: "short", day: "numeric" }),
+      status: "Confirmed",
+    };
+
+    const updated = [newAppointment, ...bookedAppointments];
+    setBookedAppointments(updated);
+    try {
+      localStorage.setItem("universe_faculty_consultations", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+
     toast({
       title: "Consultation Confirmed! 📅",
-      description: `Appointment with ${selectedFaculty.name} reserved for ${selectedSlot} (${selectedPurpose}).`,
+      description: `Appointment with ${selectedFaculty.name} reserved for ${selectedSlot} (${selectedPurpose}). Cabin: ${selectedFaculty.cabin}.`,
     });
     setIsBooking(false);
     setSelectedFaculty(null);
+  };
+
+  const handleCancelAppointment = (id: string, name: string) => {
+    const updated = bookedAppointments.filter((a) => a.id !== id);
+    setBookedAppointments(updated);
+    try {
+      localStorage.setItem("universe_faculty_consultations", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    toast({
+      title: "Appointment Cancelled",
+      description: `Your consultation with ${name} has been removed.`,
+    });
+  };
+
+  const handleClearAppointments = () => {
+    setBookedAppointments([]);
+    try {
+      localStorage.removeItem("universe_faculty_consultations");
+    } catch {
+      // ignore
+    }
+    toast({
+      title: "Schedule Cleared",
+      description: "All consultation records removed from local storage.",
+    });
   };
 
   return (
@@ -178,17 +249,33 @@ const Faculty = () => {
           </div>
         </div>
 
-        {/* Search Bar */}
+        {/* Search Bar & Appointments Button */}
         <div className="p-4 md:p-6 pb-2">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Search faculty by professor name, cabin number (e.g. AB2), or specialization..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-11 rounded-2xl bg-white/[0.03] border-white/10 text-xs md:text-sm focus-visible:ring-primary/40 font-medium"
-            />
+          <div className="flex items-center gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search faculty by professor name, cabin number (e.g. AB2), or specialization..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 h-11 rounded-2xl bg-white/[0.03] border-white/10 text-xs md:text-sm focus-visible:ring-primary/40 font-medium"
+              />
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowAppointmentsModal(true)}
+              className="h-11 px-3.5 rounded-2xl border-white/10 hover:bg-white/[0.05] shrink-0 flex items-center gap-2 text-xs font-semibold"
+            >
+              <Calendar className="w-4 h-4 text-primary" />
+              <span className="hidden sm:inline">Appointments</span>
+              {bookedAppointments.length > 0 && (
+                <span className="w-5 h-5 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
+                  {bookedAppointments.length}
+                </span>
+              )}
+            </Button>
           </div>
 
           {/* Department Chips */}
@@ -487,6 +574,122 @@ const Faculty = () => {
                       Back
                     </Button>
                   </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Persistent Appointments Schedule Modal */}
+      {showAppointmentsModal && (
+        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                    <Calendar className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="font-display font-bold text-xl tracking-tight">My Faculty Consultations</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {bookedAppointments.length} confirmed {bookedAppointments.length === 1 ? "session" : "sessions"} in local schedule
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowAppointmentsModal(false)}
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {bookedAppointments.length === 0 ? (
+                <div className="py-12 text-center text-muted-foreground space-y-2">
+                  <UserCheck className="w-10 h-10 mx-auto text-muted-foreground/40" />
+                  <p className="text-sm font-medium">No active faculty consultations scheduled</p>
+                  <p className="text-xs text-muted-foreground/70">
+                    Select any professor card and click "Book Consultation Slot" to reserve office hours.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 mb-6">
+                  {bookedAppointments.map((apt) => (
+                    <div
+                      key={apt.id}
+                      className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/15 transition-all space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm text-foreground">
+                              {apt.facultyName}
+                            </span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                              {apt.department}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5 font-mono">
+                            <MapPin className="w-3 h-3 text-primary shrink-0" />
+                            Cabin: {apt.cabin}
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-muted-foreground">
+                          {apt.id}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs p-2.5 rounded-xl bg-white/[0.02] border border-white/5">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">Slot</span>
+                          <span className="font-medium text-emerald-400 flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {apt.slot}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">Topic</span>
+                          <span className="font-medium text-foreground truncate block">
+                            {apt.purpose}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 text-xs">
+                        <span className="text-[10px] text-muted-foreground">Booked on {apt.timestamp}</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleCancelAppointment(apt.id, apt.facultyName)}
+                          className="h-7 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-2.5 rounded-lg"
+                        >
+                          Cancel Appointment
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {bookedAppointments.length > 0 && (
+                <div className="pt-2 flex justify-between items-center border-t border-white/[0.06]">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleClearAppointments}
+                    className="text-xs text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 mr-1" />
+                    Clear All
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setShowAppointmentsModal(false)}
+                    className="rounded-xl text-xs px-4"
+                  >
+                    Done
+                  </Button>
                 </div>
               )}
             </div>
