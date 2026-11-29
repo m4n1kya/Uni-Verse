@@ -19,6 +19,9 @@ import {
   Gauge,
   BellRing,
   Share2,
+  Star,
+  Siren,
+  ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -141,7 +144,28 @@ const driverContacts = [
   { id: 3, name: "Suresh", route: "Campus Van Shuttle", phone: "+91 98765 43212", vehicle: "TN 01 AB 1236", status: "On Break" },
 ];
 
-const filterCategories = ["All Routes", "Academic", "Hostel", "Loop", "Express"] as const;
+const campusEmergencyContacts = [
+  {
+    title: "Main Security Control Room",
+    phone: "+91 755 292 1000",
+    desc: "24x7 Campus gate, perimeter security & rapid dispatch unit",
+    priority: "High",
+  },
+  {
+    title: "Campus Health & Ambulance",
+    phone: "+91 755 292 1008",
+    desc: "Emergency paramedical transit van & medical officer on call",
+    priority: "Critical",
+  },
+  {
+    title: "Late-Night Women's Safety Escort",
+    phone: "+91 755 292 1012",
+    desc: "Dedicated security patrol escort for transit between academic blocks & hostels",
+    priority: "Safety",
+  },
+];
+
+const filterCategories = ["All Routes", "⭐ Saved", "Academic", "Hostel", "Loop", "Express"] as const;
 type CategoryType = typeof filterCategories[number];
 
 const Transport = () => {
@@ -150,16 +174,59 @@ const Transport = () => {
   const [selectedCategory, setSelectedCategory] = useState<CategoryType>("All Routes");
   const [activeRouteModal, setActiveRouteModal] = useState<BusRoute | null>(null);
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
+  const [showEmergencyModal, setShowEmergencyModal] = useState(false);
 
-  const filteredRoutes = busSchedules.filter((bus) => {
-    const matchesCategory =
-      selectedCategory === "All Routes" || bus.category === selectedCategory;
-    const matchesSearch =
-      bus.route.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      bus.nextStop.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      bus.stops.some((s) => s.name.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCategory && matchesSearch;
+  const [favoriteRoutes, setFavoriteRoutes] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_favorite_routes");
+      return saved ? JSON.parse(saved) : [1];
+    } catch {
+      return [1];
+    }
   });
+
+  const toggleFavorite = (routeId: number, routeName: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    let updated: number[];
+    if (favoriteRoutes.includes(routeId)) {
+      updated = favoriteRoutes.filter((id) => id !== routeId);
+      toast({
+        title: "Removed from Saved",
+        description: `${routeName} unpinned from your saved routes.`,
+      });
+    } else {
+      updated = [...favoriteRoutes, routeId];
+      toast({
+        title: "Pinned to Saved Routes ⭐",
+        description: `${routeName} will now appear at the top of your schedule.`,
+      });
+    }
+    setFavoriteRoutes(updated);
+    try {
+      localStorage.setItem("universe_favorite_routes", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const filteredRoutes = busSchedules
+    .filter((bus) => {
+      const matchesCategory =
+        selectedCategory === "All Routes" ||
+        (selectedCategory === "⭐ Saved"
+          ? favoriteRoutes.includes(bus.id)
+          : bus.category === selectedCategory);
+      const matchesSearch =
+        bus.route.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        bus.nextStop.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        bus.stops.some((s) => s.name.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      const aFav = favoriteRoutes.includes(a.id) ? 1 : 0;
+      const bFav = favoriteRoutes.includes(b.id) ? 1 : 0;
+      return bFav - aFav;
+    });
 
   const handleCopyPhone = (phone: string, name: string) => {
     navigator.clipboard?.writeText(phone);
@@ -236,6 +303,15 @@ const Transport = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setShowEmergencyModal(true)}
+            className="rounded-xl px-3 text-xs bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border-rose-500/30 hover:border-rose-500/50 shadow-none font-semibold flex items-center gap-1.5"
+          >
+            <Siren className="w-3.5 h-3.5 animate-pulse" />
+            <span>Transit SOS</span>
+          </Button>
           <Button
             size="sm"
             onClick={() => setActiveRouteModal(busSchedules[0])}
@@ -320,15 +396,30 @@ const Transport = () => {
                       <span className="text-primary/90 font-medium">Next: {bus.nextStop}</span>
                     </div>
                   </div>
-                  <span
-                    className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border shrink-0 ${
-                      bus.status === "On Time"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                        : "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                    }`}
-                  >
-                    {bus.status}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={(e) => toggleFavorite(bus.id, bus.route, e)}
+                      className="p-1 rounded-lg hover:bg-white/10 text-muted-foreground hover:text-amber-400 transition-colors"
+                      title={favoriteRoutes.includes(bus.id) ? "Unpin Route" : "Pin as Favorite"}
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          favoriteRoutes.includes(bus.id)
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-muted-foreground/60"
+                        }`}
+                      />
+                    </button>
+                    <span
+                      className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${
+                        bus.status === "On Time"
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                          : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                      }`}
+                    >
+                      {bus.status}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Occupancy and Telemetry mini-bar */}
@@ -463,17 +554,26 @@ const Transport = () => {
         </div>
       </section>
 
-      {/* Emergency Notice */}
-      <div className="mx-4 md:mx-6 mb-8 sleek-card p-4 border border-amber-500/30 bg-amber-500/[0.03]">
+      {/* Emergency Notice & Safety Hotline */}
+      <div className="mx-4 md:mx-6 mb-8 sleek-card p-4 border border-amber-500/30 bg-amber-500/[0.03] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-sm text-amber-400">Campus Holiday Transit Advisory</h3>
             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-              Limited bus loop frequency on Sundays and gazetted holidays. Campus express cabs operate continuously with normal dispatch cycles.
+              Limited bus loop frequency on Sundays and gazetted holidays. Campus express cabs and late-night security escorts operate continuously.
             </p>
           </div>
         </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setShowEmergencyModal(true)}
+          className="shrink-0 rounded-xl text-xs h-9 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 flex items-center gap-1.5"
+        >
+          <Siren className="w-3.5 h-3.5" />
+          <span>Campus SOS & Escort</span>
+        </Button>
       </div>
 
       {/* Interactive Route Stop Timeline Modal */}
@@ -614,6 +714,106 @@ const Transport = () => {
                   Share Telemetry
                 </Button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Emergency Transit SOS & Safety Escort Modal */}
+      {showEmergencyModal && (
+        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-rose-500/30 shadow-2xl bg-card/95 backdrop-blur-2xl">
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-5 pb-3 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                    <Siren className="w-5 h-5 animate-pulse" />
+                  </div>
+                  <div>
+                    <h2 className="font-display font-bold text-xl tracking-tight text-foreground flex items-center gap-2">
+                      Transit Emergency & Safety Escort
+                    </h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      24/7 Verified Campus Security and Medical Response Units
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowEmergencyModal(false)}
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Advisory Card */}
+              <div className="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20 mb-5 flex items-start gap-3">
+                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  For stranded transit, late-night campus commute between academic blocks and hostels, or medical distress, contact these emergency services immediately.
+                </p>
+              </div>
+
+              {/* Contact Directory */}
+              <div className="space-y-3 mb-6">
+                {campusEmergencyContacts.map((contact, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/15 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-semibold text-sm text-foreground">
+                          {contact.title}
+                        </span>
+                        <span
+                          className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                            contact.priority === "Critical"
+                              ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                              : contact.priority === "Safety"
+                              ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
+                              : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                          }`}
+                        >
+                          {contact.priority}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{contact.desc}</p>
+                      <p className="text-xs font-mono text-primary font-semibold mt-1">
+                        {contact.phone}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                      <button
+                        onClick={() => handleCopyPhone(contact.phone, contact.title)}
+                        className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 text-muted-foreground hover:text-foreground border border-white/10 transition-colors"
+                        title="Copy Hotline"
+                      >
+                        {copiedPhone === contact.phone ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      <a
+                        href={`tel:${contact.phone}`}
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 rounded-xl transition-all text-xs font-semibold shadow-sm"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        Direct Call
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Button
+                onClick={() => setShowEmergencyModal(false)}
+                className="w-full rounded-xl text-xs h-10 font-medium"
+                variant="outline"
+              >
+                Close Emergency Directory
+              </Button>
             </div>
           </div>
         </div>
