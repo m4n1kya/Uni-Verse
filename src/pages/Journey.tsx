@@ -19,6 +19,8 @@ import {
   CheckSquare,
   Square,
   Share2,
+  RotateCcw,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -136,8 +138,9 @@ const initialYears: YearPlan[] = [
 const Journey = () => {
   const { toast } = useToast();
   const [selectedYear, setSelectedYear] = useState<YearPlan | null>(null);
-  const [roadmapType, setRoadmapType] = useState<"role" | "skill">("role");
+  const [roadmapType, setRoadmapType] = useState<"role" | "skill" | "pinned">("role");
   const [roadmapSearchQuery, setRoadmapSearchQuery] = useState("");
+  const [copiedProgress, setCopiedProgress] = useState(false);
   
   // Pinned Roadmaps
   const [pinnedRoadmaps, setPinnedRoadmaps] = useState<string[]>(() => {
@@ -203,7 +206,17 @@ const Journey = () => {
     });
   };
 
-  const activeRoadmapList = roadmapType === "role" ? roleRoadmaps : skillRoadmaps;
+  const activeRoadmapList = useMemo(() => {
+    if (roadmapType === "pinned") {
+      return [...roleRoadmaps, ...skillRoadmaps].filter((r) => pinnedRoadmaps.includes(r.id));
+    }
+    const baseList = roadmapType === "role" ? roleRoadmaps : skillRoadmaps;
+    return [...baseList].sort((a, b) => {
+      const aPinned = pinnedRoadmaps.includes(a.id) ? 1 : 0;
+      const bPinned = pinnedRoadmaps.includes(b.id) ? 1 : 0;
+      return bPinned - aPinned;
+    });
+  }, [roadmapType, pinnedRoadmaps]);
 
   const filteredRoadmaps = activeRoadmapList.filter((r) =>
     r.title.toLowerCase().includes(roadmapSearchQuery.toLowerCase()) ||
@@ -218,6 +231,51 @@ const Journey = () => {
   );
   const totalCompletedCount = Object.values(completedMilestones).filter(Boolean).length;
   const overallProgressPercentage = Math.min(100, Math.round((totalCompletedCount / totalTrackableItems) * 100));
+
+  const handleShareProgress = () => {
+    const yearSummary = initialYears
+      .map((y) => {
+        const count =
+          y.subjects.filter((s) => completedMilestones[`${y.year}-sub-${s}`]).length +
+          y.certifications.filter((c) => completedMilestones[`${y.year}-cert-${c}`]).length;
+        const total = y.subjects.length + y.certifications.length;
+        return `Year ${y.year} (${y.title}): ${count}/${total}`;
+      })
+      .join(" | ");
+
+    const text = `Uni-Verse Degree Readiness: ${overallProgressPercentage}% (${totalCompletedCount}/${totalTrackableItems} milestones completed)\n${yearSummary}`;
+    navigator.clipboard?.writeText(text);
+    setCopiedProgress(true);
+    toast({
+      title: "Readiness Summary Copied 📋",
+      description: `Copied ${overallProgressPercentage}% graduation progress report to clipboard.`,
+    });
+    setTimeout(() => setCopiedProgress(false), 2500);
+  };
+
+  const handleResetMilestones = () => {
+    const defaults: Record<string, boolean> = {};
+    initialYears.slice(0, 2).forEach((y) => {
+      y.subjects.forEach((s) => { defaults[`${y.year}-sub-${s}`] = true; });
+      y.certifications.forEach((c) => { defaults[`${y.year}-cert-${c}`] = true; });
+    });
+    setCompletedMilestones(defaults);
+    toast({
+      title: "Milestones Reset to Foundation",
+      description: "Year 1 & Year 2 foundation milestones restored.",
+    });
+  };
+
+  const handleCompleteYear = (year: YearPlan) => {
+    const next = { ...completedMilestones };
+    year.subjects.forEach((s) => { next[`${year.year}-sub-${s}`] = true; });
+    year.certifications.forEach((c) => { next[`${year.year}-cert-${c}`] = true; });
+    setCompletedMilestones(next);
+    toast({
+      title: `Year ${year.year} Marked Complete! 🎓`,
+      description: `All ${year.subjects.length} subjects and ${year.certifications.length} certifications marked completed.`,
+    });
+  };
 
   return (
     <MainLayout>
@@ -238,9 +296,9 @@ const Journey = () => {
       </div>
 
       {/* Graduation Readiness Progress Bar */}
-      <div className="mx-4 md:mx-6 -mt-6 relative z-10 sleek-card p-4 md:p-5 border border-white/10 bg-background/85 backdrop-blur-xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="mx-4 md:mx-6 -mt-6 relative z-10 sleek-card p-4 md:p-5 border border-white/10 bg-background/85 backdrop-blur-xl shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shadow-inner">
+          <div className="w-11 h-11 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shadow-inner shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
@@ -253,12 +311,34 @@ const Journey = () => {
             </p>
           </div>
         </div>
-        <div className="w-full md:w-64">
-          <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-700 rounded-full"
-              style={{ width: `${overallProgressPercentage}%` }}
-            />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="w-full sm:w-52">
+            <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-700 rounded-full"
+                style={{ width: `${overallProgressPercentage}%` }}
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleShareProgress}
+              className="rounded-xl h-8 px-3 text-xs border-white/10 hover:bg-white/[0.06] flex items-center gap-1.5"
+            >
+              {copiedProgress ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 text-primary" />}
+              <span>{copiedProgress ? "Copied" : "Share"}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleResetMilestones}
+              className="rounded-xl h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
+              title="Reset Milestones to Foundation"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </Button>
           </div>
         </div>
       </div>
@@ -275,22 +355,30 @@ const Journey = () => {
               Curated architectural guides and community tracks powered by roadmap.sh
             </p>
           </div>
-          <div className="flex items-center gap-2 bg-white/[0.03] p-1.5 rounded-2xl border border-white/10 shrink-0">
+          <div className="flex items-center gap-1.5 bg-white/[0.03] p-1.5 rounded-2xl border border-white/10 shrink-0 overflow-x-auto">
             <button
               onClick={() => setRoadmapType("role")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 roadmapType === "role" ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <LayoutGrid className="w-4 h-4" /> Role Based ({roleRoadmaps.length})
+              <LayoutGrid className="w-3.5 h-3.5" /> Role Based ({roleRoadmaps.length})
             </button>
             <button
               onClick={() => setRoadmapType("skill")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 roadmapType === "skill" ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Terminal className="w-4 h-4" /> Skill Based ({skillRoadmaps.length})
+              <Terminal className="w-3.5 h-3.5" /> Skill Based ({skillRoadmaps.length})
+            </button>
+            <button
+              onClick={() => setRoadmapType("pinned")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                roadmapType === "pinned" ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Pin className="w-3.5 h-3.5" /> Pinned ({pinnedRoadmaps.length})
             </button>
           </div>
         </div>
@@ -587,7 +675,15 @@ const Journey = () => {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/[0.08] flex justify-end">
+              <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => handleCompleteYear(selectedYear)}
+                  className="rounded-xl px-4 text-xs h-9 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                >
+                  <CheckCircle className="w-3.5 h-3.5 mr-1.5" />
+                  Mark Year Complete
+                </Button>
                 <Button
                   onClick={() => setSelectedYear(null)}
                   className="rounded-xl px-5 text-xs h-9 shadow-md shadow-primary/20"
