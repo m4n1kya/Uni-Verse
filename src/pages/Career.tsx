@@ -25,6 +25,9 @@ import {
   SlidersHorizontal,
   Layers,
   Check,
+  Copy,
+  ArrowUpDown,
+  Filter,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +63,8 @@ type DomainFilterType = typeof categoryFilters[number];
 
 const minCtcFilters = [0, 10, 20, 30] as const;
 
+type SortByType = "default" | "ctc-desc" | "cutoff-asc" | "name-asc";
+
 const Career = () => {
   const { toast } = useToast();
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
@@ -68,6 +73,9 @@ const Career = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDomain, setSelectedDomain] = useState<DomainFilterType>("All Domains");
   const [minCtc, setMinCtc] = useState<number>(0);
+  const [onlyEligible, setOnlyEligible] = useState(false);
+  const [sortBy, setSortBy] = useState<SortByType>("default");
+  const [copiedShortlist, setCopiedShortlist] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
   const [shortlist, setShortlist] = useState<number[]>(() => {
@@ -107,7 +115,7 @@ const Career = () => {
   };
 
   const filteredCompanies = useMemo(() => {
-    return companiesData.filter((c) => {
+    const filtered = companiesData.filter((c) => {
       const matchesSearch =
         c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         c.skills.some(s => s.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -123,10 +131,42 @@ const Career = () => {
       }
 
       const matchesMinCtc = minCtc === 0 || c.highestLPA >= minCtc || c.avgLPA >= minCtc;
+      const matchesEligibility = !onlyEligible || userGPA >= c.gpaCutoff;
 
-      return matchesSearch && matchesDomain && matchesMinCtc;
+      return matchesSearch && matchesDomain && matchesMinCtc && matchesEligibility;
     });
-  }, [searchQuery, selectedDomain, minCtc, shortlist]);
+
+    if (sortBy === "ctc-desc") {
+      return [...filtered].sort((a, b) => b.highestLPA - a.highestLPA || b.avgLPA - a.avgLPA);
+    }
+    if (sortBy === "cutoff-asc") {
+      return [...filtered].sort((a, b) => a.gpaCutoff - b.gpaCutoff);
+    }
+    if (sortBy === "name-asc") {
+      return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return filtered;
+  }, [searchQuery, selectedDomain, minCtc, shortlist, onlyEligible, userGPA, sortBy]);
+
+  const handleCopyShortlist = () => {
+    const savedCompanies = companiesData.filter(c => shortlist.includes(c.id));
+    if (savedCompanies.length === 0) return;
+
+    const summaryText = savedCompanies
+      .map(
+        (c, i) =>
+          `${i + 1}. ${c.name} (${c.category}) — Cutoff: ${c.gpaCutoff} CGPA | Max: ${c.highestLPA} LPA | Top DSA: ${c.dsaTopics.slice(0, 3).join(", ")}`
+      )
+      .join("\n");
+
+    navigator.clipboard?.writeText(`Uni-Verse Placement Shortlist (${savedCompanies.length} targets):\n\n${summaryText}`);
+    setCopiedShortlist(true);
+    toast({
+      title: "Shortlist Copied to Clipboard 📋",
+      description: `Copied ${savedCompanies.length} target companies and DSA prep topics.`,
+    });
+    setTimeout(() => setCopiedShortlist(false), 2500);
+  };
 
   const totalPages = Math.ceil(filteredCompanies.length / itemsPerPage);
   
@@ -223,11 +263,24 @@ const Career = () => {
                 <h2 className="font-display font-bold text-xl tracking-tight">Interactive Eligibility Predictor</h2>
                 <p className="text-xs text-muted-foreground mt-0.5">Adjust your CGPA to check real-time qualifying criteria across registered companies</p>
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/20 self-start md:self-auto">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs font-semibold text-foreground">
-                  Eligible for <strong className="text-primary">{eligibleCount}</strong> / {filteredCompanies.length} companies
-                </span>
+              <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                <button
+                  onClick={() => { setOnlyEligible(!onlyEligible); setCurrentPage(1); }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    onlyEligible
+                      ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-sm"
+                      : "bg-white/[0.03] border-white/10 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Filter className="w-3.5 h-3.5" />
+                  <span>{onlyEligible ? "Showing Eligible Only" : "Filter Eligible Only"}</span>
+                </button>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/20">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <span className="text-xs font-semibold text-foreground">
+                    Eligible for <strong className="text-primary">{eligibleCount}</strong> / {filteredCompanies.length} companies
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -297,8 +350,8 @@ const Career = () => {
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">Click any company card to inspect interview tracks and prep resources</p>
           </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-            <div className="relative w-full sm:w-64">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+            <div className="relative w-full sm:w-56">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
@@ -308,14 +361,43 @@ const Career = () => {
                 className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-10 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all text-foreground placeholder:text-muted-foreground/50"
               />
             </div>
-            <button
-              onClick={() => { setShowAll(!showAll); setCurrentPage(1); }}
-              className={`px-4 py-2 text-xs font-semibold rounded-xl border transition-all shrink-0 cursor-pointer ${
-                showAll ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25' : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06] text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {showAll ? "Paginated View" : "Show All"}
-            </button>
+
+            <div className="flex items-center gap-2">
+              <div className="relative flex items-center bg-white/[0.03] border border-white/10 rounded-xl px-2.5 py-1.5">
+                <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground mr-1.5 shrink-0" />
+                <select
+                  aria-label="Sort recruiting companies"
+                  value={sortBy}
+                  onChange={(e) => { setSortBy(e.target.value as SortByType); setCurrentPage(1); }}
+                  className="bg-transparent text-xs font-medium text-foreground focus:outline-none cursor-pointer pr-1"
+                >
+                  <option value="default" className="bg-card text-foreground">Default Order</option>
+                  <option value="ctc-desc" className="bg-card text-foreground">Highest Package</option>
+                  <option value="cutoff-asc" className="bg-card text-foreground">Lowest GPA Cutoff</option>
+                  <option value="name-asc" className="bg-card text-foreground">Name (A-Z)</option>
+                </select>
+              </div>
+
+              {shortlist.length > 0 && (
+                <button
+                  onClick={handleCopyShortlist}
+                  className="px-3 py-2 text-xs font-semibold rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
+                  title="Copy Shortlisted Targets to Clipboard"
+                >
+                  {copiedShortlist ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span className="hidden xl:inline">Export ({shortlist.length})</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => { setShowAll(!showAll); setCurrentPage(1); }}
+                className={`px-4 py-2 text-xs font-semibold rounded-xl border transition-all shrink-0 cursor-pointer ${
+                  showAll ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25' : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06] text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {showAll ? "Paginated View" : "Show All"}
+              </button>
+            </div>
           </div>
         </div>
 
