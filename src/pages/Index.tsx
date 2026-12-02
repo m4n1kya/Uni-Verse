@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { HeroBanner } from "@/components/ui/HeroBanner";
@@ -23,7 +23,10 @@ import {
   ArrowUpRight,
   Flame,
   ChevronRight,
-  GraduationCap,
+  Bookmark,
+  Calendar,
+  Receipt,
+  Pin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroCampus from "@/assets/dashboard-new.png";
@@ -89,15 +92,77 @@ const campusBriefs = [
 ];
 
 const trendingTopics = [
-  { title: "Data Structures", subtitle: "Most studied this week", icon: TrendingUp, stat: "+45%" },
-  { title: "DBMS Notes", subtitle: "Popular in CSE", icon: Star, stat: "4.8 ★" },
-  { title: "Machine Learning", subtitle: "Trending course", icon: Clock, stat: "2h ago" },
-  { title: "Web Development", subtitle: "Hot topic", icon: TrendingUp, stat: "+32%" },
+  { title: "Data Structures", subtitle: "Most studied this week", icon: TrendingUp, stat: "+45%", path: "/ebooks" },
+  { title: "DBMS Notes", subtitle: "Popular in CSE", icon: Star, stat: "4.8 ★", path: "/ebooks" },
+  { title: "Machine Learning", subtitle: "Trending course", icon: Clock, stat: "2h ago", path: "/ebooks" },
+  { title: "Web Development", subtitle: "Hot topic", icon: TrendingUp, stat: "+32%", path: "/journey" },
 ];
+
+function readLocalCount(key: string, fallback = 0): number {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const Index = () => {
   const navigate = useNavigate();
   const [showLearnMore, setShowLearnMore] = useState(false);
+
+  const personalActivity = useMemo(
+    () => [
+      {
+        label: "Study Shelf",
+        count: readLocalCount("universe_academic_bookmarks", 0),
+        unit: "Saved Courses",
+        icon: Bookmark,
+        color: "text-emerald-400",
+        bg: "bg-emerald-500/10 border-emerald-500/20",
+        path: "/ebooks",
+      },
+      {
+        label: "Consultations",
+        count: readLocalCount("universe_faculty_consultations", 0),
+        unit: "Booked Slots",
+        icon: Calendar,
+        color: "text-orange-400",
+        bg: "bg-orange-500/10 border-orange-500/20",
+        path: "/faculty",
+      },
+      {
+        label: "Dining Tokens",
+        count: readLocalCount("universe_foodcourt_order_history", 0),
+        unit: "Orders Logged",
+        icon: Receipt,
+        color: "text-pink-400",
+        bg: "bg-pink-500/10 border-pink-500/20",
+        path: "/food",
+      },
+      {
+        label: "Career Targets",
+        count: readLocalCount("universe_shortlisted_companies", 0),
+        unit: "Shortlisted",
+        icon: Target,
+        color: "text-amber-400",
+        bg: "bg-amber-500/10 border-amber-500/20",
+        path: "/career",
+      },
+      {
+        label: "Pinned Tracks",
+        count: readLocalCount("universe_pinned_roadmaps", 3),
+        unit: "Roadmaps",
+        icon: Pin,
+        color: "text-violet-400",
+        bg: "bg-violet-500/10 border-violet-500/20",
+        path: "/journey",
+      },
+    ],
+    []
+  );
 
   return (
     <>
@@ -170,8 +235,43 @@ const Index = () => {
           </div>
         </section>
 
+        {/* Personal Workspace Snapshot Strip */}
+        <section className="px-4 md:px-6 pt-8">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display font-bold text-lg md:text-xl tracking-tight flex items-center gap-2">
+              <Zap className="w-4 h-4 text-primary" />
+              My Workspace Snapshot
+            </h2>
+            <span className="text-[11px] text-muted-foreground font-medium">Synced via Local Cache</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            {personalActivity.map((item) => (
+              <button
+                key={item.label}
+                onClick={() => navigate(item.path)}
+                className="sleek-card p-3.5 flex items-center gap-3 hover:border-primary/40 transition-all group text-left cursor-pointer"
+              >
+                <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${item.bg}`}>
+                  <item.icon className={`w-4 h-4 ${item.color}`} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                      {item.label}
+                    </span>
+                    <span className={`font-display font-bold text-sm ${item.color}`}>
+                      {item.count}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-muted-foreground block truncate">{item.unit}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
         {/* Quick Access Module Hub */}
-        <section className="py-10 px-4 md:px-6">
+        <section className="py-8 px-4 md:px-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-display font-bold text-2xl tracking-tight">Quick Portals</h2>
@@ -269,6 +369,7 @@ const Index = () => {
             {trendingTopics.map((topic, i) => (
               <div
                 key={topic.title}
+                onClick={() => navigate(topic.path)}
                 className="sleek-card p-4 flex items-center gap-3.5 cursor-pointer hover:border-primary/40 transition-all duration-300 group animate-slide-up-fade opacity-0 border border-white/5"
                 style={{ animationFillMode: "forwards", animationDelay: `${(i + 4) * 0.08}s` }}
               >
