@@ -297,10 +297,35 @@ const FoodCourt = () => {
     setTimeout(() => setCopiedToken(null), 2500);
   };
 
+  const matchesDiet = (m: MenuItem) => {
+    if (activeDietFilter === "Veg Only") return m.diet === "veg";
+    if (activeDietFilter === "Non-Veg") return m.diet === "non-veg";
+    if (activeDietFilter === "Specials") return m.isSpecial;
+    if (activeDietFilter === "Beverages") return m.diet === "beverage";
+    return true;
+  };
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredVendors = vendors
+    .map((vendor) => {
+      const vendorMetaMatches =
+        !normalizedQuery ||
+        vendor.name.toLowerCase().includes(normalizedQuery) ||
+        vendor.type.toLowerCase().includes(normalizedQuery);
+
+      const matchingItems = vendor.menu.filter(
+        (m) => matchesDiet(m) && (vendorMetaMatches || m.name.toLowerCase().includes(normalizedQuery))
+      );
+
+      return { vendor, matchingItems };
+    })
+    .filter(({ matchingItems }) => matchingItems.length > 0);
+
   // Filter items for Chef's Specials rail
   const chefSpecials = vendors.flatMap((v) =>
     v.menu
-      .filter((m) => m.isSpecial)
+      .filter((m) => m.isSpecial && matchesDiet(m))
       .map((item) => ({ ...item, vendorName: v.name }))
   );
 
@@ -384,11 +409,13 @@ const FoodCourt = () => {
               <UtensilsCrossed className="w-5 h-5 text-primary" />
               Featured Campus Outlets
             </h2>
-            <span className="text-xs text-muted-foreground font-medium">4 Outlets Serving Now</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              {filteredVendors.length} {filteredVendors.length === 1 ? "Outlet" : "Outlets"} Matching
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {vendors.map((vendor, index) => (
+            {filteredVendors.map(({ vendor, matchingItems }, index) => (
               <div
                 key={vendor.id}
                 onClick={() => setSelectedVendor(vendor)}
@@ -417,13 +444,19 @@ const FoodCourt = () => {
                       <span className="text-xs font-medium">{vendor.deliveryTime}</span>
                     </div>
                     <span className="text-xs text-primary font-semibold group-hover:underline">
-                      View Menu ({vendor.menu.length}) →
+                      View Menu ({matchingItems.length}) →
                     </span>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+
+          {filteredVendors.length === 0 && (
+            <div className="py-10 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center text-muted-foreground text-sm">
+              No outlets match "{searchQuery}" under {activeDietFilter}.
+            </div>
+          )}
         </div>
 
         {/* Today's Specials Rail */}
@@ -521,13 +554,7 @@ const FoodCourt = () => {
               {/* Menu Items List */}
               <div className="space-y-3">
                 {selectedVendor.menu
-                  .filter((m) => {
-                    if (activeDietFilter === "Veg Only") return m.diet === "veg";
-                    if (activeDietFilter === "Non-Veg") return m.diet === "non-veg";
-                    if (activeDietFilter === "Specials") return m.isSpecial;
-                    if (activeDietFilter === "Beverages") return m.diet === "beverage";
-                    return true;
-                  })
+                  .filter((m) => matchesDiet(m) && (!normalizedQuery || m.name.toLowerCase().includes(normalizedQuery) || selectedVendor.name.toLowerCase().includes(normalizedQuery)))
                   .map((item) => {
                     const cartItem = cart.find(
                       (c) => c.item.id === item.id && c.item.name === item.name && c.vendorName === selectedVendor.name
