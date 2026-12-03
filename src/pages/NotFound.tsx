@@ -1,13 +1,15 @@
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import { Home, ArrowLeft, BookOpen, Bus, Compass, UtensilsCrossed, Target } from "lucide-react";
+import { Home, ArrowLeft, BookOpen, Bus, Compass, UtensilsCrossed, Target, Users, Map } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const quickRecoveryLinks = [
   { label: "Dashboard", path: "/", icon: Home },
   { label: "E-Books & Academic", path: "/ebooks", icon: BookOpen },
-  { label: "Transport Hub", path: "/transport", icon: Bus },
+  { label: "Faculty Directory", path: "/faculty", icon: Users },
   { label: "Campus Food Court", path: "/food", icon: UtensilsCrossed },
+  { label: "Transport Hub", path: "/transport", icon: Bus },
+  { label: "Roadmap & Journey", path: "/journey", icon: Map },
   { label: "Career & Placements", path: "/career", icon: Target },
 ];
 
@@ -16,7 +18,11 @@ const NotFound = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    document.title = "404 — Route Not Found | Uni-Verse";
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    return () => {
+      document.title = "Uni-Verse — Academic Super-App";
+    };
   }, [location.pathname]);
 
   return (
