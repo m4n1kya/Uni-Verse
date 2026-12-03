@@ -6,6 +6,7 @@ import {
   Users,
   Home,
   Target,
+  Map,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ const navItems = [
   { icon: Users, label: "Faculty", path: "/faculty" },
   { icon: UtensilsCrossed, label: "Food", path: "/food" },
   { icon: Bus, label: "Transit", path: "/transport" },
+  { icon: Map, label: "Journey", path: "/journey" },
   { icon: Target, label: "Career", path: "/career" },
 ];
 
@@ -40,7 +42,7 @@ export function BottomNav() {
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-all duration-200 relative min-w-[50px]",
+                "flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl transition-all duration-200 relative min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 isActive
                   ? "text-primary font-semibold"
                   : "text-muted-foreground hover:text-foreground"

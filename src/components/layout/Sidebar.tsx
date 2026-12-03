@@ -37,8 +37,24 @@ const navItems: NavItem[] = [
  * Handles collapsible state, telemetry status, and accessible navigation.
  */
 export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("universe_sidebar_collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
   const location = useLocation();
+
+  const handleToggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("universe_sidebar_collapsed", String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   return (
     <aside
@@ -58,7 +74,7 @@ export function Sidebar() {
               Uni-Verse
             </span>
             <span className="px-1.5 py-0.5 text-[10px] font-bold tracking-wider rounded-md bg-primary/15 text-primary border border-primary/25">
-              v2.4
+              v2.8
             </span>
           </div>
         )}
@@ -76,7 +92,7 @@ export function Sidebar() {
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative",
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 isActive
                   ? "bg-gradient-to-r from-primary/15 to-primary/5 text-primary border border-primary/25 shadow-sm font-semibold"
                   : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
@@ -123,8 +139,9 @@ export function Sidebar() {
       {/* Collapse Toggle */}
       <button
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        onClick={() => setCollapsed(!collapsed)}
-        className="m-3 p-2 rounded-xl bg-muted/50 hover:bg-muted border border-white/5 transition-all flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+        aria-expanded={!collapsed}
+        onClick={handleToggleCollapse}
+        className="m-3 p-2 rounded-xl bg-muted/50 hover:bg-muted border border-white/5 transition-all flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {collapsed ? (
           <ChevronRight className="w-4 h-4 text-muted-foreground" />
