@@ -47,7 +47,7 @@ export function HeroBanner({
       <div className="absolute top-6 right-6 md:right-10 hidden sm:flex items-center gap-2.5 z-10 animate-fade-in">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background/60 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-foreground/90 shadow-lg">
           <Zap className="w-3.5 h-3.5 text-primary" />
-          <span>v2.4 Core</span>
+          <span>v2.8 Core</span>
         </div>
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background/60 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-foreground/90 shadow-lg">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />

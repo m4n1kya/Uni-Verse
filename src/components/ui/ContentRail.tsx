@@ -40,20 +40,22 @@ export function ContentRail({ title, subtitle, children, className, onViewAll }:
           {onViewAll && (
             <button
               onClick={onViewAll}
-              className="px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors mr-2 whitespace-nowrap"
+              className="px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors mr-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
             >
               View All
             </button>
           )}
           <button
             onClick={() => scroll("left")}
-            className="p-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
+            aria-label={`Scroll ${title} left`}
+            className="p-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={() => scroll("right")}
-            className="p-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
+            aria-label={`Scroll ${title} right`}
+            className="p-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
