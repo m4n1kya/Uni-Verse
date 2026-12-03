@@ -92,10 +92,10 @@ const campusBriefs = [
 ];
 
 const trendingTopics = [
-  { title: "Data Structures", subtitle: "Most studied this week", icon: TrendingUp, stat: "+45%", path: "/ebooks" },
-  { title: "DBMS Notes", subtitle: "Popular in CSE", icon: Star, stat: "4.8 ★", path: "/ebooks" },
-  { title: "Machine Learning", subtitle: "Trending course", icon: Clock, stat: "2h ago", path: "/ebooks" },
-  { title: "Web Development", subtitle: "Hot topic", icon: TrendingUp, stat: "+32%", path: "/journey" },
+  { title: "Data Structures", subtitle: "Most studied this week", icon: TrendingUp, stat: "+45%", path: "/ebooks?search=Data%20Structures" },
+  { title: "DBMS Notes", subtitle: "Popular in CSE", icon: Star, stat: "4.8 ★", path: "/ebooks?search=Database%20Management" },
+  { title: "Machine Learning", subtitle: "Trending course", icon: Clock, stat: "2h ago", path: "/ebooks?search=Machine%20Learning" },
+  { title: "Web Development", subtitle: "Hot topic", icon: TrendingUp, stat: "+32%", path: "/ebooks?search=Web%20Programming" },
 ];
 
 function readLocalCount(key: string, fallback = 0): number {
@@ -237,12 +237,24 @@ const Index = () => {
 
         {/* Personal Workspace Snapshot Strip */}
         <section className="px-4 md:px-6 pt-8">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
             <h2 className="font-display font-bold text-lg md:text-xl tracking-tight flex items-center gap-2">
               <Zap className="w-4 h-4 text-primary" />
               My Workspace Snapshot
             </h2>
-            <span className="text-[11px] text-muted-foreground font-medium">Synced via Local Cache</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() =>
+                  window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))
+                }
+                className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-primary/15 border border-white/10 hover:border-primary/30 text-muted-foreground hover:text-primary transition-all cursor-pointer flex items-center gap-1.5"
+                title="Open Quick Command Palette"
+              >
+                <span>Quick Jump</span>
+                <kbd className="font-mono text-[10px] px-1 py-0.2 rounded bg-background/60 border border-white/10">Ctrl+K</kbd>
+              </button>
+              <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">Synced via Local Cache</span>
+            </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             {personalActivity.map((item) => (
