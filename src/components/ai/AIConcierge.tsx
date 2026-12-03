@@ -20,10 +20,25 @@ const quickActions = [
   "Faculty contacts",
   "Placement stats",
   "Food court menus",
+  "Student Journey",
+  "Emergency SOS",
 ];
 
 const getSmartCampusResponse = (query: string): SmartResponse => {
   const lower = query.toLowerCase();
+
+  if (lower.includes("sos") || lower.includes("emergency") || lower.includes("security") || lower.includes("ambulance") || lower.includes("escort")) {
+    return {
+      content: "🚨 Campus Emergency Dispatch (24×7):\n• Main Security Control Room: +91 755 292 1000\n• Campus Health & Ambulance: +91 755 292 1008\n• Late-Night Women's Safety Escort: +91 755 292 1012\nOpen the Transport Hub and click 'Transit SOS' for instant 1-tap dialing.",
+      action: { label: "Open Transit SOS Directory", path: "/transport" }
+    };
+  }
+  if (lower.includes("journey") || lower.includes("roadmap") || lower.includes("milestone") || lower.includes("degree") || lower.includes("year")) {
+    return {
+      content: "🗺️ Student Journey & Roadmaps: Track your 4-year undergraduate milestones, NPTEL certifications, and pin Role/Skill engineering roadmaps (Frontend, Backend, DevOps, AI/ML) in the Roadmap Hub.",
+      action: { label: "Inspect Student Journey", path: "/journey" }
+    };
+  }
 
   if (lower.includes("cgpa") || lower.includes("gpa") || lower.includes("grade") || lower.includes("credit")) {
     return {
@@ -122,6 +137,17 @@ export function AIConcierge() {
       localStorage.setItem("universe_copilot_chat", JSON.stringify(messages));
     } catch {}
   }, [messages]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   const dispatchMessage = (queryText: string) => {
     if (!queryText.trim()) return;
@@ -222,6 +248,7 @@ export function AIConcierge() {
             </button>
             <button
               onClick={() => setIsOpen(false)}
+              aria-label="Close assistant"
               className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -323,7 +350,9 @@ export function AIConcierge() {
             />
             <button
               onClick={handleSend}
-              className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-all shadow-md shadow-primary/25 cursor-pointer shrink-0"
+              disabled={!message.trim() || isThinking}
+              aria-label="Send message"
+              className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md shadow-primary/25 cursor-pointer shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
