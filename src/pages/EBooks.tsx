@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ContentRail } from "@/components/ui/ContentRail";
 import { ContentCard } from "@/components/ui/ContentCard";
 import { SubjectGrid, SubjectCard } from "@/components/ui/SubjectGrid";
-import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, X } from "lucide-react";
+import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, X, Copy, Check, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -358,11 +359,20 @@ const gridSubjects = [
 
 const EBooks = () => {
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const [selectedBook, setSelectedBook] = useState<any>(null);
   const [selectedFaculty, setSelectedFaculty] = useState<any>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("search") || "");
   const [activeTab, setActiveTab] = useState("Notes");
   const [moduleSearch, setModuleSearch] = useState("");
+  const [copiedReport, setCopiedReport] = useState(false);
+
+  useEffect(() => {
+    const paramQuery = searchParams.get("search");
+    if (paramQuery !== null) {
+      setSearchQuery(paramQuery);
+    }
+  }, [searchParams]);
   const [bookmarks, setBookmarks] = useState<any[]>(() => {
     try {
       const saved = localStorage.getItem("universe_academic_bookmarks");
@@ -436,6 +446,32 @@ const EBooks = () => {
       title: "History Cleared",
       description: "Recently viewed materials have been cleared from memory.",
     });
+  };
+
+  const handleClearBookmarks = () => {
+    setBookmarks([]);
+    toast({
+      title: "Study Shelf Cleared",
+      description: "All bookmarked subjects have been removed.",
+    });
+  };
+
+  const handleCopyCgpaReport = () => {
+    const cgpa = calculateCGPA();
+    const standing = getCgpaStanding(cgpa)?.label || "Calculated";
+    const summary = cgpaCredits
+      .filter((c) => c.grade && c.credits)
+      .map((c, idx) => `Subject ${idx + 1}: Grade ${c.grade.toUpperCase()} (${c.credits} cr)`)
+      .join(" | ");
+    navigator.clipboard?.writeText(
+      `Uni-Verse CGPA Report: ${cgpa}/10.0 (${totalCalculatedCredits} Credits) — ${standing}\n${summary}`
+    );
+    setCopiedReport(true);
+    toast({
+      title: "CGPA Report Copied 📋",
+      description: `Copied computed CGPA (${cgpa}) and credit breakdown to clipboard.`,
+    });
+    setTimeout(() => setCopiedReport(false), 2500);
   };
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [viewAllSubjects, setViewAllSubjects] = useState(false);
@@ -778,11 +814,22 @@ const EBooks = () => {
                   <p className="font-display font-bold text-3xl text-primary mt-0.5">{calculateCGPA()}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">Based on {totalCalculatedCredits} credits</p>
                 </div>
-                {getCgpaStanding(calculateCGPA()) && (
-                  <span className={`text-xs px-3 py-1 rounded-full font-semibold border ${getCgpaStanding(calculateCGPA())?.color}`}>
-                    {getCgpaStanding(calculateCGPA())?.label}
-                  </span>
-                )}
+                <div className="flex flex-col sm:items-end gap-2">
+                  {getCgpaStanding(calculateCGPA()) && (
+                    <span className={`text-xs px-3 py-1 rounded-full font-semibold border ${getCgpaStanding(calculateCGPA())?.color}`}>
+                      {getCgpaStanding(calculateCGPA())?.label}
+                    </span>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCopyCgpaReport}
+                    className="h-8 rounded-xl text-xs border-white/10 hover:bg-white/[0.06] self-start sm:self-end"
+                  >
+                    {copiedReport ? <Check className="w-3.5 h-3.5 mr-1 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 mr-1 text-primary" />}
+                    {copiedReport ? "Copied Report" : "Copy Report"}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
@@ -791,10 +838,23 @@ const EBooks = () => {
         {/* Bookmarks Section */}
         {showBookmarks && (
           <div className="p-4 md:p-6 border-b border-border animate-fade-in bg-muted/30">
-            <h3 className="font-display font-semibold text-lg mb-4 flex items-center gap-2">
-              <Bookmark className="w-5 h-5 text-primary" /> 
-              Your Saved Materials
-            </h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display font-semibold text-lg flex items-center gap-2">
+                <Bookmark className="w-5 h-5 text-primary" /> 
+                Your Saved Materials ({bookmarks.length})
+              </h3>
+              {bookmarks.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleClearBookmarks}
+                  className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 px-2.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-1" />
+                  Clear All
+                </Button>
+              )}
+            </div>
             {bookmarks.length === 0 ? (
               <p className="text-muted-foreground text-sm">You haven't bookmarked any materials yet.</p>
             ) : (
