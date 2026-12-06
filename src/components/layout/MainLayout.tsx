@@ -62,9 +62,11 @@ const defaultCommands: CommandItem[] = [
   // Quick Actions
   { id: "act-gpa", title: "Calculate CGPA & Academic Distinction", subtitle: "10-point credit weighting calculator", category: "Campus Actions", path: "/ebooks", icon: BookOpen },
   { id: "act-bus", title: "Track Route A Shuttle Arrival", subtitle: "Arriving at Main Gate Security in 3m", category: "Campus Actions", path: "/transport", icon: Bus },
+  { id: "act-sos", title: "Transit SOS & Safety Escort Hotlines", subtitle: "24×7 campus security, ambulance & patrol lines", category: "Campus Actions", path: "/transport", icon: ShieldCheck },
   { id: "act-food", title: "Order Contactless Meal Token", subtitle: "Express pickup counter token issuance", category: "Campus Actions", path: "/food", icon: Coffee },
   { id: "act-fac", title: "Book Faculty Consultation", subtitle: "Reserve 1-on-1 thesis & project guidance slot", category: "Campus Actions", path: "/faculty", icon: Users },
-  { id: "act-cut", title: "Check Microsoft Placement Cutoff", subtitle: "View OA rounds & required CGPA threshold", category: "Campus Actions", path: "/career", icon: Target },
+  { id: "act-jrn", title: "Inspect 4-Year Graduation Milestones", subtitle: "Toggle coursework & pin engineering roadmaps", category: "Campus Actions", path: "/journey", icon: Sparkles },
+  { id: "act-cut", title: "Check Placement Cutoffs & Shortlist", subtitle: "View OA rounds, CTC filters & required CGPA", category: "Campus Actions", path: "/career", icon: Target },
 ];
 
 const initialNotifications: CampusNotification[] = [
@@ -235,6 +237,14 @@ export function MainLayout({ children }: MainLayoutProps) {
     toast.success("All campus notifications marked as read.");
   };
 
+  const handleNotificationClick = (item: CampusNotification) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+    );
+    setIsNotificationsOpen(false);
+    navigate(item.actionPath);
+  };
+
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   return (
@@ -298,10 +308,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                   {notifications.map((item) => (
                     <div
                       key={item.id}
-                      onClick={() => {
-                        setIsNotificationsOpen(false);
-                        navigate(item.actionPath);
-                      }}
+                      onClick={() => handleNotificationClick(item)}
                       className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
                         item.unread
                           ? "bg-primary/5 border-primary/20 hover:border-primary/40"
@@ -376,7 +383,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                   </div>
 
                   <div className="flex items-center justify-center gap-3 py-2 text-[10px] text-muted-foreground font-medium">
-                    <span className="text-primary font-mono">v2.6 Live</span>
+                    <span className="text-primary font-mono">v2.8 Live</span>
                     <span className="w-1 h-1 rounded-full bg-muted-foreground/40"></span>
                     <span>Encrypted Session</span>
                   </div>
@@ -403,8 +410,17 @@ export function MainLayout({ children }: MainLayoutProps) {
 
       {/* Global Command Palette Dialog */}
       {isCommandOpen && (
-        <div className="fixed inset-0 z-[120] bg-background/80 backdrop-blur-md flex items-start justify-center p-4 pt-16 md:pt-24">
-          <div className="sleek-card w-full max-w-xl animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Global Uni-Verse Command Palette"
+          onClick={() => setIsCommandOpen(false)}
+          className="fixed inset-0 z-[120] bg-background/80 backdrop-blur-md flex items-start justify-center p-4 pt-16 md:pt-24"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-xl animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl overflow-hidden"
+          >
             <div className="p-4 border-b border-white/[0.08] flex items-center gap-3">
               <Search className="w-4 h-4 text-primary shrink-0" />
               <input
@@ -485,8 +501,17 @@ export function MainLayout({ children }: MainLayoutProps) {
 
       {/* Modern Sleek Sign In Modal */}
       {isSignInModalOpen && (
-        <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-md p-6 md:p-8 animate-scale-in relative border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Student Sign In"
+          onClick={() => setIsSignInModalOpen(false)}
+          className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-md p-6 md:p-8 animate-scale-in relative border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <button
               aria-label="Close modal"
               onClick={() => setIsSignInModalOpen(false)}
