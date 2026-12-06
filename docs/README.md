@@ -21,7 +21,7 @@ Welcome to the technical specification, system architecture, and operational run
 
 ---
 
-## 🚀 Recent Architecture & Reliability Specifications (v2.7)
+## 🚀 Recent Architecture & Reliability Specifications (v2.8)
 
 The following architectural specifications and operational runbooks have been ratified into the engineering standard:
 
@@ -57,3 +57,5 @@ The following architectural specifications and operational runbooks have been ra
     Low-latency modal routing via keyboard accelerators (Ctrl+K / ⌘K), fuzzy scoring across campus hubs, persistent auth hydration, and unread notification state machine.
 16. **[Campus Services Persistence, Appointment Lifecycle & Transit Safety Protocols](./architecture/campus-services-persistence-and-safety-bus.md)**  
     Contactless food token state persistence, atomic re-order trays, faculty consultation appointment bus, and transit emergency SOS dispatch.
+17. **[Cross-Hub Query Routing & Workspace State Telemetry](./architecture/cross-hub-navigation-and-workspace-telemetry.md)**  
+    URL search-param courseware hydration, workspace snapshot aggregation across local stores, persistent shuttle ETA alerts, and dialog dismissal contracts.
