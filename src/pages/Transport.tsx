@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Bus,
@@ -185,6 +185,27 @@ const Transport = () => {
     }
   });
 
+  const [etaAlerts, setEtaAlerts] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_transit_alerts");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (!activeRouteModal && !showEmergencyModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveRouteModal(null);
+        setShowEmergencyModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeRouteModal, showEmergencyModal]);
+
   const toggleFavorite = (routeId: number, routeName: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
     let updated: number[];
@@ -238,10 +259,24 @@ const Transport = () => {
     setTimeout(() => setCopiedPhone(null), 2500);
   };
 
-  const handleSetReminder = (route: BusRoute) => {
+  const handleToggleReminder = (route: BusRoute) => {
+    const isAlreadyActive = etaAlerts.includes(route.id);
+    const updated = isAlreadyActive
+      ? etaAlerts.filter((id) => id !== route.id)
+      : [...etaAlerts, route.id];
+
+    setEtaAlerts(updated);
+    try {
+      localStorage.setItem("universe_transit_alerts", JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+
     toast({
-      title: "Transit Reminder Scheduled",
-      description: `You will be notified 5 minutes before ${route.route} arrives at ${route.nextStop}.`,
+      title: isAlreadyActive ? "ETA Alert Cancelled" : "Transit Reminder Scheduled 🔔",
+      description: isAlreadyActive
+        ? `Removed 5-minute arrival alert for ${route.route}.`
+        : `You will be notified 5 minutes before ${route.route} arrives at ${route.nextStop}.`,
     });
   };
 
@@ -383,6 +418,12 @@ const Transport = () => {
                       <span className="text-xs font-mono text-muted-foreground">
                         {bus.plate}
                       </span>
+                      {etaAlerts.includes(bus.id) && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center gap-1">
+                          <BellRing className="w-2.5 h-2.5" />
+                          Alert
+                        </span>
+                      )}
                     </div>
                     <h3 className="font-semibold text-base group-hover:text-primary transition-colors">{bus.route}</h3>
                     <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
@@ -578,8 +619,17 @@ const Transport = () => {
 
       {/* Interactive Route Stop Timeline Modal */}
       {activeRouteModal && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Live Telemetry for ${activeRouteModal.route}`}
+          onClick={() => setActiveRouteModal(null)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               {/* Modal Header */}
               <div className="flex justify-between items-start mb-5">
@@ -697,13 +747,17 @@ const Transport = () => {
               {/* Action Buttons */}
               <div className="flex gap-2.5 pt-2">
                 <Button
-                  variant="outline"
+                  variant={etaAlerts.includes(activeRouteModal.id) ? "default" : "outline"}
                   size="sm"
-                  onClick={() => handleSetReminder(activeRouteModal)}
-                  className="flex-1 rounded-xl text-xs h-10 border-white/10 hover:bg-white/[0.04]"
+                  onClick={() => handleToggleReminder(activeRouteModal)}
+                  className={`flex-1 rounded-xl text-xs h-10 ${
+                    etaAlerts.includes(activeRouteModal.id)
+                      ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-500/30"
+                      : "border-white/10 hover:bg-white/[0.04]"
+                  }`}
                 >
-                  <BellRing className="w-3.5 h-3.5 mr-1.5 text-primary" />
-                  Set ETA Alert
+                  <BellRing className="w-3.5 h-3.5 mr-1.5" />
+                  {etaAlerts.includes(activeRouteModal.id) ? "ETA Alert Active ✓" : "Set ETA Alert"}
                 </Button>
                 <Button
                   size="sm"
@@ -720,8 +774,17 @@ const Transport = () => {
       )}
       {/* Emergency Transit SOS & Safety Escort Modal */}
       {showEmergencyModal && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-rose-500/30 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Transit Emergency and Safety Escort"
+          onClick={() => setShowEmergencyModal(false)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-rose-500/30 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               <div className="flex justify-between items-start mb-5 pb-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2.5">
