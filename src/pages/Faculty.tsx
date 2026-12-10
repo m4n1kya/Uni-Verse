@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Search,
@@ -142,6 +142,18 @@ const Faculty = () => {
       return [];
     }
   });
+
+  useEffect(() => {
+    if (!selectedFaculty && !showAppointmentsModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedFaculty(null);
+        setShowAppointmentsModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedFaculty, showAppointmentsModal]);
 
   const filteredFaculty = useMemo(() => {
     return facultyMembers.filter((faculty) => {
@@ -311,7 +323,9 @@ const Faculty = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredFaculty.map((faculty, index) => (
+            {filteredFaculty.map((faculty, index) => {
+              const hasScheduled = bookedAppointments.some((a) => a.facultyId === faculty.id);
+              return (
               <div
                 key={faculty.id}
                 onClick={() => {
@@ -335,6 +349,11 @@ const Faculty = () => {
                         <span className="glass-pill text-[10px] font-semibold text-primary">
                           {faculty.department}
                         </span>
+                        {hasScheduled && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                            Booked
+                          </span>
+                        )}
                         <div className="flex items-center gap-0.5 text-amber-400 text-xs font-medium ml-auto">
                           <Star className="w-3 h-3 fill-amber-400" />
                           <span>{faculty.rating}</span>
@@ -363,15 +382,25 @@ const Faculty = () => {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/[0.04] flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground group-hover:text-foreground transition-colors">
-                    Consultation
-                  </span>
+                  <button
+                    onClick={(e) => handleCopyEmail(faculty.email, e)}
+                    className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5 cursor-pointer"
+                    title={`Copy ${faculty.email}`}
+                  >
+                    {copiedEmail === faculty.email ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedEmail === faculty.email ? "Copied" : "Copy Email"}</span>
+                  </button>
                   <span className="text-primary font-semibold flex items-center gap-0.5">
                     Profile <ArrowUpRight className="w-3 h-3" />
                   </span>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {filteredFaculty.length === 0 && (
@@ -384,8 +413,17 @@ const Faculty = () => {
 
       {/* Modern Faculty Detail Modal */}
       {selectedFaculty && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Faculty Profile for ${selectedFaculty.name}`}
+          onClick={() => setSelectedFaculty(null)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               {/* Close button */}
               <div className="flex justify-between items-center mb-2">
@@ -582,8 +620,17 @@ const Faculty = () => {
       )}
       {/* Persistent Appointments Schedule Modal */}
       {showAppointmentsModal && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="My Faculty Consultations"
+          onClick={() => setShowAppointmentsModal(false)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2.5">
