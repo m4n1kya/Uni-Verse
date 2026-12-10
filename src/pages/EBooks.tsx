@@ -505,6 +505,18 @@ const EBooks = () => {
     }
   }, [selectedBook]);
 
+  useEffect(() => {
+    if (!selectedBook && !selectedFaculty) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (selectedBook) handleSelectBook(null);
+        else handleSelectFaculty(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedBook, selectedFaculty]);
+
   const toggleBookmark = () => {
     if (!selectedBook) return;
     const isBookmarked = bookmarks.some(b => b.id === selectedBook.id);
@@ -981,8 +993,17 @@ const EBooks = () => {
       {/* Book Detail Panel */}
       {
         selectedBook && (
-          <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="glass-card w-full max-w-2xl max-h-[80vh] overflow-y-auto animate-scale-in">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Courseware Details for ${selectedBook.title}`}
+            onClick={() => handleSelectBook(null)}
+            className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="glass-card w-full max-w-2xl max-h-[80vh] overflow-y-auto animate-scale-in"
+            >
               <div className="p-6">
                 <div className="flex justify-between items-start mb-6">
                   <div>
@@ -1142,8 +1163,17 @@ const EBooks = () => {
       {/* Faculty Modal */}
       {
         selectedFaculty && !selectedBook && (
-          <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="glass-card w-full max-w-3xl max-h-[80vh] overflow-y-auto animate-scale-in flex flex-col">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Courses taught by ${selectedFaculty.name}`}
+            onClick={() => handleSelectFaculty(null)}
+            className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="glass-card w-full max-w-3xl max-h-[80vh] overflow-y-auto animate-scale-in flex flex-col"
+            >
               <div className="p-6 md:p-8 bg-gradient-to-r from-primary/10 to-transparent border-b border-white/5 relative">
                 <button
                   onClick={() => handleSelectFaculty(null)}

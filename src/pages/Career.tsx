@@ -97,6 +97,17 @@ const Career = () => {
     }
   }, [shortlist]);
 
+  useEffect(() => {
+    if (!selectedCompany) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedCompany(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedCompany]);
+
   const toggleShortlist = (companyId: number, companyName: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
     if (shortlist.includes(companyId)) {
@@ -512,8 +523,17 @@ const Career = () => {
 
       {/* Modern Company Detail Modal */}
       {selectedCompany && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Placement Details for ${selectedCompany.name}`}
+          onClick={() => setSelectedCompany(null)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             {/* Modal Header */}
             <div className={`p-6 bg-gradient-to-r ${selectedCompany.color} bg-opacity-10 border-b border-white/10 relative`}>
               <div className="absolute top-4 right-4 flex items-center gap-1.5">

@@ -179,6 +179,17 @@ const Journey = () => {
     } catch {}
   }, [completedMilestones]);
 
+  useEffect(() => {
+    if (!selectedYear) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedYear(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedYear]);
+
   const togglePinRoadmap = (id: string, title: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -565,8 +576,17 @@ const Journey = () => {
 
       {/* Modern Year Detail Modal */}
       {selectedYear && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-2xl max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Year ${selectedYear.year} Milestone Inspector`}
+          onClick={() => setSelectedYear(null)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-2xl max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-start mb-6">
                 <div>
