@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Star,
@@ -19,7 +19,6 @@ import {
   History,
   RotateCcw,
   Copy,
-  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -169,6 +168,23 @@ const FoodCourt = () => {
       return [];
     }
   });
+
+  useEffect(() => {
+    if (!selectedVendor && !showPayment && !confirmedOrder && !showHistoryModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (showPayment) {
+          setShowPayment(false);
+        } else {
+          setSelectedVendor(null);
+          setConfirmedOrder(null);
+          setShowHistoryModal(false);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedVendor, showPayment, confirmedOrder, showHistoryModal]);
 
   const addToCart = (item: MenuItem, vendorName: string) => {
     const existingIndex = cart.findIndex(
@@ -530,8 +546,17 @@ const FoodCourt = () => {
 
       {/* Vendor Menu Modal */}
       {selectedVendor && !showPayment && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-lg max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selectedVendor.name} Menu`}
+          onClick={() => setSelectedVendor(null)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-lg max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -636,8 +661,17 @@ const FoodCourt = () => {
 
       {/* Express Checkout Modal */}
       {showPayment && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Express Checkout"
+          onClick={() => setShowPayment(false)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -735,8 +769,17 @@ const FoodCourt = () => {
 
       {/* Modern Digital Token Receipt Modal */}
       {confirmedOrder && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-md animate-scale-in border border-primary/30 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Order Token #${confirmedOrder.orderId}`}
+          onClick={() => setConfirmedOrder(null)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-md animate-scale-in border border-primary/30 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center gap-2">
@@ -825,8 +868,17 @@ const FoodCourt = () => {
 
       {/* Persistent Order History & Active Tokens Modal */}
       {showHistoryModal && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Order and Token History"
+          onClick={() => setShowHistoryModal(false)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6">
               <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2.5">
