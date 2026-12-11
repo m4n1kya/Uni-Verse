@@ -68,7 +68,15 @@ type SortByType = "default" | "ctc-desc" | "cutoff-asc" | "name-asc";
 const Career = () => {
   const { toast } = useToast();
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
-  const [userGPA, setUserGPA] = useState(8.0);
+  const [userGPA, setUserGPA] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem("universe_career_gpa");
+      const parsed = saved ? parseFloat(saved) : 8.0;
+      return !isNaN(parsed) && parsed >= 5 && parsed <= 10 ? parsed : 8.0;
+    } catch {
+      return 8.0;
+    }
+  });
   const [activeTab, setActiveTab] = useState<"overview" | "timeline" | "prep">("overview");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDomain, setSelectedDomain] = useState<DomainFilterType>("All Domains");
@@ -96,6 +104,30 @@ const Career = () => {
       // ignore
     }
   }, [shortlist]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("universe_career_gpa", userGPA.toFixed(1));
+    } catch {
+      // ignore
+    }
+  }, [userGPA]);
+
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setSelectedDomain("All Domains");
+    setMinCtc(0);
+    setOnlyEligible(false);
+    setSortBy("default");
+    setCurrentPage(1);
+  };
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedDomain !== "All Domains" ||
+    minCtc !== 0 ||
+    onlyEligible ||
+    sortBy !== "default";
 
   useEffect(() => {
     if (!selectedCompany) return;
@@ -309,7 +341,7 @@ const Career = () => {
 
         {/* Domain Filters & Controls */}
         <section className="px-4 md:px-6 pb-2">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 mb-3">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
               {categoryFilters.map((domain) => (
                 <button
@@ -331,7 +363,7 @@ const Career = () => {
             </div>
 
             {/* Minimum CTC Filter */}
-            <div className="hidden lg:flex items-center gap-1.5 shrink-0 pl-3">
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0 lg:pl-3">
               <span className="text-xs text-muted-foreground font-medium">Min CTC:</span>
               {minCtcFilters.map((ctc) => (
                 <button
@@ -340,7 +372,7 @@ const Career = () => {
                     setMinCtc(ctc);
                     setCurrentPage(1);
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border cursor-pointer ${
                     minCtc === ctc
                       ? "bg-primary/15 text-primary border-primary/30"
                       : "bg-white/[0.02] text-muted-foreground border-white/10 hover:text-foreground"
@@ -349,6 +381,14 @@ const Career = () => {
                   {ctc === 0 ? "Any" : `${ctc}+ LPA`}
                 </button>
               ))}
+              {hasActiveFilters && (
+                <button
+                  onClick={handleResetFilters}
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground bg-white/[0.02] border border-white/10 hover:bg-white/[0.06] transition-colors cursor-pointer ml-1"
+                >
+                  Reset
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -489,8 +529,20 @@ const Career = () => {
           ))}
 
           {Object.keys(groupedCompanies).length === 0 && (
-            <div className="py-12 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center text-muted-foreground text-sm">
-              No companies found matching current filters.
+            <div className="py-12 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center space-y-3">
+              <p className="text-muted-foreground text-sm">
+                No companies found matching current filters.
+              </p>
+              {hasActiveFilters && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleResetFilters}
+                  className="rounded-xl text-xs border-white/10 hover:bg-white/[0.06]"
+                >
+                  Reset All Filters
+                </Button>
+              )}
             </div>
           )}
 
