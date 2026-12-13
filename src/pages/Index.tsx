@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { HeroBanner } from "@/components/ui/HeroBanner";
 import { ContentRail } from "@/components/ui/ContentRail";
@@ -109,9 +110,22 @@ function readLocalCount(key: string, fallback = 0): number {
   }
 }
 
+function readLocalValue(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 const Index = () => {
   const navigate = useNavigate();
   const [showLearnMore, setShowLearnMore] = useState(false);
+
+  useEscapeKey(showLearnMore, () => setShowLearnMore(false));
+
+  const transitAlertCount = readLocalCount("universe_transit_alerts", 0);
+  const savedCareerGpa = readLocalValue("universe_career_gpa");
 
   const personalActivity = useMemo(
     () => [
@@ -145,7 +159,7 @@ const Index = () => {
       {
         label: "Career Targets",
         count: readLocalCount("universe_shortlisted_companies", 0),
-        unit: "Shortlisted",
+        unit: savedCareerGpa ? `${savedCareerGpa} CGPA Set` : "Shortlisted",
         icon: Target,
         color: "text-amber-400",
         bg: "bg-amber-500/10 border-amber-500/20",
@@ -161,7 +175,7 @@ const Index = () => {
         path: "/journey",
       },
     ],
-    []
+    [savedCareerGpa]
   );
 
   return (
@@ -199,7 +213,7 @@ const Index = () => {
                 <BusFront className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-muted-foreground">Shuttle:</span>
                 <span className="font-medium text-foreground group-hover:text-primary transition-colors">
-                  Route A in 3m
+                  Route A in 3m{transitAlertCount > 0 ? ` (${transitAlertCount} Alert${transitAlertCount > 1 ? "s" : ""})` : ""}
                 </span>
                 <ArrowUpRight className="w-3 h-3 text-muted-foreground opacity-50 group-hover:opacity-100" />
               </button>
@@ -329,8 +343,16 @@ const Index = () => {
             {campusBriefs.map((brief, i) => (
               <div
                 key={i}
+                role="button"
+                tabIndex={0}
                 onClick={() => navigate(brief.path)}
-                className={`sleek-card p-5 bg-gradient-to-br ${brief.gradient} border border-white/10 ${brief.border} cursor-pointer transition-all duration-300 hover:-translate-y-1 group flex flex-col justify-between`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(brief.path);
+                  }
+                }}
+                className={`sleek-card p-5 bg-gradient-to-br ${brief.gradient} border border-white/10 ${brief.border} cursor-pointer transition-all duration-300 hover:-translate-y-1 group flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -381,8 +403,16 @@ const Index = () => {
             {trendingTopics.map((topic, i) => (
               <div
                 key={topic.title}
+                role="button"
+                tabIndex={0}
                 onClick={() => navigate(topic.path)}
-                className="sleek-card p-4 flex items-center gap-3.5 cursor-pointer hover:border-primary/40 transition-all duration-300 group animate-slide-up-fade opacity-0 border border-white/5"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(topic.path);
+                  }
+                }}
+                className="sleek-card p-4 flex items-center gap-3.5 cursor-pointer hover:border-primary/40 transition-all duration-300 group animate-slide-up-fade opacity-0 border border-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 style={{ animationFillMode: "forwards", animationDelay: `${(i + 4) * 0.08}s` }}
               >
                 <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 transition-colors shrink-0">
@@ -436,8 +466,17 @@ const Index = () => {
 
       {/* Learn More Modal */}
       {showLearnMore && (
-        <div className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="sleek-card w-full max-w-2xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="About Uni-Verse"
+          onClick={() => setShowLearnMore(false)}
+          className="fixed inset-0 z-[9999] bg-background/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sleek-card w-full max-w-2xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+          >
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-start mb-6">
                 <div>
