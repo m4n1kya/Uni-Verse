@@ -8,6 +8,7 @@ import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import cardEbooks from "@/assets/card-ebooks.jpg";
 
 const subjects = [
@@ -505,17 +506,10 @@ const EBooks = () => {
     }
   }, [selectedBook]);
 
-  useEffect(() => {
-    if (!selectedBook && !selectedFaculty) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (selectedBook) handleSelectBook(null);
-        else handleSelectFaculty(null);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedBook, selectedFaculty]);
+  useEscapeKey(!!selectedBook || !!selectedFaculty, () => {
+    if (selectedBook) handleSelectBook(null);
+    else handleSelectFaculty(null);
+  });
 
   const toggleBookmark = () => {
     if (!selectedBook) return;

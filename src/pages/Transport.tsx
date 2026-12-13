@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Bus,
@@ -194,17 +195,10 @@ const Transport = () => {
     }
   });
 
-  useEffect(() => {
-    if (!activeRouteModal && !showEmergencyModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveRouteModal(null);
-        setShowEmergencyModal(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeRouteModal, showEmergencyModal]);
+  useEscapeKey(!!activeRouteModal || showEmergencyModal, () => {
+    setActiveRouteModal(null);
+    setShowEmergencyModal(false);
+  });
 
   const toggleFavorite = (routeId: number, routeName: string, e?: React.MouseEvent) => {
     e?.stopPropagation();

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import cardJourney from "@/assets/card-journey.jpg";
 
 interface RoadmapItem {
@@ -179,16 +180,7 @@ const Journey = () => {
     } catch {}
   }, [completedMilestones]);
 
-  useEffect(() => {
-    if (!selectedYear) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelectedYear(null);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedYear]);
+  useEscapeKey(!!selectedYear, () => setSelectedYear(null));
 
   const togglePinRoadmap = (id: string, title: string, e: React.MouseEvent) => {
     e.preventDefault();

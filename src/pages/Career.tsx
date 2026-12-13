@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import cardCareer from "@/assets/card-career.jpg";
 import { companiesData, Company } from "@/data/companies";
 
@@ -129,16 +130,7 @@ const Career = () => {
     onlyEligible ||
     sortBy !== "default";
 
-  useEffect(() => {
-    if (!selectedCompany) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelectedCompany(null);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedCompany]);
+  useEscapeKey(!!selectedCompany, () => setSelectedCompany(null));
 
   const toggleShortlist = (companyId: number, companyName: string, e?: React.MouseEvent) => {
     e?.stopPropagation();

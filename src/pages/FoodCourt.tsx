@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Star,
@@ -169,22 +170,18 @@ const FoodCourt = () => {
     }
   });
 
-  useEffect(() => {
-    if (!selectedVendor && !showPayment && !confirmedOrder && !showHistoryModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (showPayment) {
-          setShowPayment(false);
-        } else {
-          setSelectedVendor(null);
-          setConfirmedOrder(null);
-          setShowHistoryModal(false);
-        }
+  useEscapeKey(
+    !!selectedVendor || showPayment || !!confirmedOrder || showHistoryModal,
+    () => {
+      if (showPayment) {
+        setShowPayment(false);
+      } else {
+        setSelectedVendor(null);
+        setConfirmedOrder(null);
+        setShowHistoryModal(false);
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedVendor, showPayment, confirmedOrder, showHistoryModal]);
+    }
+  );
 
   const addToCart = (item: MenuItem, vendorName: string) => {
     const existingIndex = cart.findIndex(

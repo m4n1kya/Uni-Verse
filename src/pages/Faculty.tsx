@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
+import { useEscapeKey } from "@/hooks/use-escape-key";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Search,
@@ -143,17 +144,10 @@ const Faculty = () => {
     }
   });
 
-  useEffect(() => {
-    if (!selectedFaculty && !showAppointmentsModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelectedFaculty(null);
-        setShowAppointmentsModal(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedFaculty, showAppointmentsModal]);
+  useEscapeKey(!!selectedFaculty || showAppointmentsModal, () => {
+    setSelectedFaculty(null);
+    setShowAppointmentsModal(false);
+  });
 
   const filteredFaculty = useMemo(() => {
     return facultyMembers.filter((faculty) => {
