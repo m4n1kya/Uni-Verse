@@ -4,7 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { ContentRail } from "@/components/ui/ContentRail";
 import { ContentCard } from "@/components/ui/ContentCard";
 import { SubjectGrid, SubjectCard } from "@/components/ui/SubjectGrid";
-import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, X, Copy, Check, Trash2 } from "lucide-react";
+import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, X, Copy, Check, Trash2, Target } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -474,6 +474,25 @@ const EBooks = () => {
     });
     setTimeout(() => setCopiedReport(false), 2500);
   };
+
+  const handleSyncCgpaToCareer = () => {
+    const numeric = parseFloat(calculateCGPA());
+    if (isNaN(numeric) || numeric <= 0) {
+      toast({
+        title: "Enter Subject Grades First",
+        description: "Add valid grade points and credits before syncing to Career Predictor.",
+      });
+      return;
+    }
+    const clamped = Math.min(10, Math.max(5, numeric)).toFixed(1);
+    try {
+      localStorage.setItem("universe_career_gpa", clamped);
+    } catch {}
+    toast({
+      title: "Synced to Career Predictor 🎯",
+      description: `Placement eligibility cutoff slider updated to ${clamped} CGPA.`,
+    });
+  };
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [viewAllSubjects, setViewAllSubjects] = useState(false);
   const [viewAllFaculties, setViewAllFaculties] = useState(false);
@@ -491,11 +510,26 @@ const EBooks = () => {
     "Natural Science Elective",
     "Humanities Elective"
   ];
-  const [cgpaCredits, setCgpaCredits] = useState<{ grade: string; credits: string }[]>([
-    { grade: "S", credits: "4" },
-    { grade: "A", credits: "3" },
-    { grade: "B", credits: "3" },
-  ]);
+  const [cgpaCredits, setCgpaCredits] = useState<{ grade: string; credits: string }[]>(() => {
+    try {
+      const saved = localStorage.getItem("universe_cgpa_credits");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return [
+      { grade: "S", credits: "4" },
+      { grade: "A", credits: "3" },
+      { grade: "B", credits: "3" },
+    ];
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("universe_cgpa_credits", JSON.stringify(cgpaCredits));
+    } catch {}
+  }, [cgpaCredits]);
   const [showCalculator, setShowCalculator] = useState(false);
 
   // Reset tab when modal opens
@@ -826,15 +860,26 @@ const EBooks = () => {
                       {getCgpaStanding(calculateCGPA())?.label}
                     </span>
                   )}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleCopyCgpaReport}
-                    className="h-8 rounded-xl text-xs border-white/10 hover:bg-white/[0.06] self-start sm:self-end"
-                  >
-                    {copiedReport ? <Check className="w-3.5 h-3.5 mr-1 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 mr-1 text-primary" />}
-                    {copiedReport ? "Copied Report" : "Copy Report"}
-                  </Button>
+                  <div className="flex items-center gap-2 self-start sm:self-end flex-wrap">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleSyncCgpaToCareer}
+                      className="h-8 rounded-xl text-xs border-primary/25 bg-primary/10 hover:bg-primary/20 text-primary"
+                    >
+                      <Target className="w-3.5 h-3.5 mr-1" />
+                      Sync to Career
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleCopyCgpaReport}
+                      className="h-8 rounded-xl text-xs border-white/10 hover:bg-white/[0.06]"
+                    >
+                      {copiedReport ? <Check className="w-3.5 h-3.5 mr-1 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 mr-1 text-primary" />}
+                      {copiedReport ? "Copied Report" : "Copy Report"}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
