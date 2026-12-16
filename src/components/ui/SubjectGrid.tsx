@@ -144,6 +144,7 @@ interface SubjectCardProps {
 
 export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, className = "" }) => {
   const config = categoryConfig[subject.category] || categoryConfig.Default;
+  const Icon = config.icon;
 
   return (
     <div 
@@ -156,7 +157,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, clas
           onClick?.();
         }
       }}
-      className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b ${config.cardBg} backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-2 cursor-pointer shadow-xl hover:shadow-2xl ${config.shadowGlow} ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b ${config.cardBg} backdrop-blur-xl p-5 min-h-[164px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:border-white/20 cursor-pointer shadow-lg hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${config.shadowGlow} ${className}`}
     >
       {/* Glossy inner top highlight */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-50 pointer-events-none" />
@@ -170,16 +171,21 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, clas
       {/* Radial Gradient overlay on hover */}
       <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-      <div className="relative z-10 flex justify-between items-start mb-8">
-        <span className="text-lg font-mono font-bold text-white/90 tracking-wider">
-          {subject.code}
-        </span>
+      <div className="relative z-10 flex justify-between items-start gap-2 mb-5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className={`w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 ${config.text}`}>
+            <Icon className="w-4 h-4" />
+          </div>
+          <span className="text-sm font-mono font-bold text-white/90 tracking-wider truncate">
+            {subject.code}
+          </span>
+        </div>
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
-          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 border border-white/10 whitespace-nowrap ${config.text}`}>
+          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 border border-white/10 whitespace-nowrap ${config.text}`}>
             {subject.category}
           </span>
           {subject.books && (
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/15">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/15 whitespace-nowrap">
               {subject.books} Books
             </span>
           )}
@@ -187,13 +193,13 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, clas
       </div>
 
       <div className="relative z-10">
-        <h3 className="text-xl font-bold text-white mb-1 group-hover:text-white transition-colors">
+        <h3 className="text-lg font-bold tracking-tight text-white leading-snug line-clamp-2 group-hover:text-white transition-colors">
           {subject.title}
         </h3>
       </div>
 
       {/* Monospaced Watermark - Scaled to fit */}
-      <div className="absolute -bottom-2 -right-2 text-5xl font-mono font-black text-white/10 z-0 select-none group-hover:text-white/20 transition-colors duration-300 pointer-events-none">
+      <div className="absolute -bottom-2 -right-2 text-5xl font-mono font-black text-white/[0.06] z-0 select-none group-hover:text-white/[0.12] transition-colors duration-300 pointer-events-none">
         {subject.code}
       </div>
     </div>

@@ -37,7 +37,7 @@ export function ContentCard({
         }
       }}
       className={cn(
-        "sleek-card group relative cursor-pointer transition-all duration-300 hover:-translate-y-2 select-none border border-white/10 hover:border-primary/40 shadow-lg hover:shadow-2xl hover:shadow-primary/10",
+        "sleek-card group relative cursor-pointer transition-all duration-300 hover:-translate-y-1.5 select-none border border-white/10 hover:border-primary/40 shadow-lg hover:shadow-2xl hover:shadow-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         className
       )}
     >
