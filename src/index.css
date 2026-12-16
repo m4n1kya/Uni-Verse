@@ -63,6 +63,8 @@
 @layer base {
   html {
     font-size: 12.8px; /* Scales the whole app down to ~80% (default is 16px) */
+    scroll-behavior: smooth;
+    color-scheme: dark;
   }
   * {
     @apply border-border;
@@ -71,33 +73,37 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 }
 
 @layer components {
   /* Premium Glassmorphism Card */
   .glass-card {
-    @apply relative overflow-hidden rounded-xl transition-all duration-300 ease-out;
-    background: linear-gradient(145deg, hsl(240 10% 8% / 0.8), hsl(240 10% 4% / 0.6));
-    backdrop-filter: blur(40px);
+    @apply relative overflow-hidden rounded-2xl transition-all duration-300;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(155deg, hsl(240 10% 8% / 0.85), hsl(240 10% 3.5% / 0.78));
+    backdrop-filter: blur(28px);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.05), 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+    box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.06), 0 10px 30px -6px rgba(0, 0, 0, 0.75);
   }
 
   .glass-card::before {
     content: '';
     @apply absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none;
-    background: linear-gradient(135deg, hsl(238 85% 65% / 0.1), transparent);
+    background: linear-gradient(135deg, hsl(238 85% 65% / 0.08), transparent 60%);
   }
 
   .glass-card:hover {
-    transform: translateY(-4px);
-    border-color: hsl(238 85% 65% / 0.3);
-    box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.1), 0 12px 40px 0 rgba(0, 0, 0, 0.9);
+    border-color: hsl(238 85% 65% / 0.28);
+    box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.1), 0 14px 36px -6px rgba(0, 0, 0, 0.85);
   }
 
   .glass-card:hover::before {
@@ -107,29 +113,30 @@
   /* Sleek Modern Glass Pill */
   .glass-pill {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 select-none;
-    background: hsl(240 10% 12% / 0.65);
+    background: hsl(240 10% 11% / 0.7);
     backdrop-filter: blur(16px);
     border: 1px solid hsl(0 0% 100% / 0.08);
   }
 
   .glass-pill:hover {
-    border-color: hsl(238 85% 65% / 0.4);
-    background: hsl(240 10% 16% / 0.75);
-    box-shadow: 0 0 16px -2px hsl(238 85% 65% / 0.25);
+    border-color: hsl(238 85% 65% / 0.38);
+    background: hsl(240 10% 15% / 0.8);
+    box-shadow: 0 0 16px -2px hsl(238 85% 65% / 0.2);
   }
 
   /* Sleek Modern Border & Surface Elevation */
   .sleek-card {
-    @apply relative overflow-hidden rounded-2xl transition-all duration-300 ease-out;
-    background: linear-gradient(180deg, hsl(240 10% 7% / 0.75) 0%, hsl(240 10% 3% / 0.85) 100%);
+    @apply relative overflow-hidden rounded-2xl transition-all duration-300;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(180deg, hsl(240 10% 7% / 0.78) 0%, hsl(240 10% 3% / 0.88) 100%);
     backdrop-filter: blur(24px);
-    border: 1px solid hsl(0 0% 100% / 0.07);
-    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 hsl(0 0% 100% / 0.08);
+    border: 1px solid hsl(0 0% 100% / 0.075);
+    box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 hsl(0 0% 100% / 0.07);
   }
 
   .sleek-card:hover {
-    border-color: hsl(238 85% 65% / 0.35);
-    box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.7), 0 0 24px -2px hsl(238 85% 65% / 0.15), inset 0 1px 0 0 hsl(0 0% 100% / 0.15);
+    border-color: hsl(238 85% 65% / 0.3);
+    box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.72), 0 0 22px -4px hsl(238 85% 65% / 0.14), inset 0 1px 0 0 hsl(0 0% 100% / 0.12);
   }
 
   /* Sleek Status Dot Pulse */
@@ -265,5 +272,16 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
