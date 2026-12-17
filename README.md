@@ -39,12 +39,13 @@
 
 | Module | Capabilities |
 | :--- | :--- |
-| 📚 **E-Books & Academic Hub** | Browse and download curated course PDFs, lecture slides, and question banks organized by subject and unit. |
-| 🧑‍🏫 **Faculty Directory** | Search professors by department, specialization, cabin location, and consultation hours. |
-| 🍔 **Campus Food Court** | Explore campus dining vendors, live menus, vegetarian/non-vegetarian filters, and popular specials. |
-| 🚌 **Transport Hub** | Track campus shuttle routes, departure schedules, and cab pooling options in real time. |
-| 🎓 **Student Journey** | Visualize your 4-year B.Tech roadmap, semester milestones, and academic progression. |
-| 💼 **Career Hub** | Filter 40+ recruiting companies by GPA cutoff, CTC packages, required DSA topics, and curated prep links. |
+| 🧭 **Workspace Shell & Copilot** | Global `Ctrl+K` / `⌘K` Omnisearch Command Palette, persistent auth, notification center, and **UniVerse Copilot** interactive assistant. |
+| 📚 **E-Books & Academic Hub** | Browse curated course PDFs, PYQs, offline Study Shelf bookmarks, course-aware AI study prompts, and a persistent CGPA Engine synced with Career targets. |
+| 🧑‍🏫 **Faculty Directory** | Search 120+ faculty records by department, cabin location, or office hours, with quick-copy emails and persistent 1-on-1 consultation scheduling. |
+| 🍔 **Campus Food Court** | Filter outlets and menus by dish or diet, place contactless orders for express pickup tokens (`#TK-xxx`), and re-order from saved token history. |
+| 🚌 **Transport Hub** | Track live shuttle telemetry, pin favorite commute routes, toggle persistent ETA arrival alerts, and access 24×7 **Transit SOS** security hotlines. |
+| 🎓 **Student Journey** | Track four-year undergraduate milestones, share degree readiness reports, and pin Role/Skill engineering roadmaps. |
+| 💼 **Career Hub** | Filter recruiting partners by GPA cutoff, CTC packages, eligibility, and shortlisted targets with multi-criteria sorting and shortlist export. |
 
 ---
 
@@ -53,23 +54,24 @@
 ```text
 Uni-Verse/
 ├── .github/                 # CI workflows, issue templates & contribution guides
-├── docs/                    # System architecture, API specs & preview screenshots
+├── docs/                    # Architecture specs (v2.8), API specs & runbooks
 ├── public/                  # Static assets & downloadable course PDFs
 ├── src/
 │   ├── assets/              # Optimized module & vendor imagery
 │   ├── components/
-│   │   ├── layout/          # Sidebar, BottomNav & MainLayout shell
-│   │   └── ui/              # Accessible Radix UI + Tailwind primitives
+│   │   ├── ai/              # UniVerse Copilot contextual chat panel
+│   │   ├── layout/          # MainLayout (Ctrl+K, notifications), Sidebar & BottomNav
+│   │   └── ui/              # Accessible Radix UI primitives, SubjectCard & ContentCard
 │   ├── data/                # Structured datasets for courses, faculty & companies
-│   ├── hooks/               # Custom React hooks (responsive viewport, toasts)
-│   ├── lib/                 # Classname merging & shared utilities
-│   ├── pages/               # Route-level views (Index, Career, Faculty, FoodCourt, etc.)
-│   ├── App.tsx              # Application router & provider hierarchy
+│   ├── hooks/               # Custom React hooks (useEscapeKey, useMobile, useToast)
+│   ├── lib/                 # Safe localStorage persistence helpers & classname utilities
+│   ├── pages/               # Route-level hubs (Index, EBooks, Faculty, FoodCourt, Transport, Journey, Career, NotFound)
+│   ├── App.tsx              # Code-split application router & provider hierarchy
 │   └── main.tsx             # DOM entrypoint
 ├── index.html               # HTML root template
 ├── tailwind.config.ts       # Custom design tokens, animations & color palette
 ├── tsconfig.json            # TypeScript compiler configuration
-└── vite.config.ts           # Vite bundler & path alias setup
+└── vite.config.ts           # Vite bundler, manual chunks & path alias setup
 ```
 
 ---
