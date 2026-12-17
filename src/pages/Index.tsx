@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageArrayCount, readStorageString } from "@/lib/storage";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { HeroBanner } from "@/components/ui/HeroBanner";
 import { ContentRail } from "@/components/ui/ContentRail";
@@ -99,39 +100,20 @@ const trendingTopics = [
   { title: "Web Development", subtitle: "Hot topic", icon: TrendingUp, stat: "+32%", path: "/ebooks?search=Web%20Programming" },
 ];
 
-function readLocalCount(key: string, fallback = 0): number {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.length : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function readLocalValue(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 const Index = () => {
   const navigate = useNavigate();
   const [showLearnMore, setShowLearnMore] = useState(false);
 
   useEscapeKey(showLearnMore, () => setShowLearnMore(false));
 
-  const transitAlertCount = readLocalCount("universe_transit_alerts", 0);
-  const savedCareerGpa = readLocalValue("universe_career_gpa");
+  const transitAlertCount = readStorageArrayCount("universe_transit_alerts", 0);
+  const savedCareerGpa = readStorageString("universe_career_gpa");
 
   const personalActivity = useMemo(
     () => [
       {
         label: "Study Shelf",
-        count: readLocalCount("universe_academic_bookmarks", 0),
+        count: readStorageArrayCount("universe_academic_bookmarks", 0),
         unit: "Saved Courses",
         icon: Bookmark,
         color: "text-emerald-400",
@@ -140,7 +122,7 @@ const Index = () => {
       },
       {
         label: "Consultations",
-        count: readLocalCount("universe_faculty_consultations", 0),
+        count: readStorageArrayCount("universe_faculty_consultations", 0),
         unit: "Booked Slots",
         icon: Calendar,
         color: "text-orange-400",
@@ -149,7 +131,7 @@ const Index = () => {
       },
       {
         label: "Dining Tokens",
-        count: readLocalCount("universe_foodcourt_order_history", 0),
+        count: readStorageArrayCount("universe_foodcourt_order_history", 0),
         unit: "Orders Logged",
         icon: Receipt,
         color: "text-pink-400",
@@ -158,7 +140,7 @@ const Index = () => {
       },
       {
         label: "Career Targets",
-        count: readLocalCount("universe_shortlisted_companies", 0),
+        count: readStorageArrayCount("universe_shortlisted_companies", 0),
         unit: savedCareerGpa ? `${savedCareerGpa} CGPA Set` : "Shortlisted",
         icon: Target,
         color: "text-amber-400",
@@ -167,7 +149,7 @@ const Index = () => {
       },
       {
         label: "Pinned Tracks",
-        count: readLocalCount("universe_pinned_roadmaps", 3),
+        count: readStorageArrayCount("universe_pinned_roadmaps", 3),
         unit: "Roadmaps",
         icon: Pin,
         color: "text-violet-400",

@@ -32,6 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageJson, readStorageString, writeStorageJson } from "@/lib/storage";
 import cardCareer from "@/assets/card-career.jpg";
 import { companiesData, Company } from "@/data/companies";
 
@@ -70,13 +71,9 @@ const Career = () => {
   const { toast } = useToast();
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [userGPA, setUserGPA] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem("universe_career_gpa");
-      const parsed = saved ? parseFloat(saved) : 8.0;
-      return !isNaN(parsed) && parsed >= 5 && parsed <= 10 ? parsed : 8.0;
-    } catch {
-      return 8.0;
-    }
+    const saved = readStorageString("universe_career_gpa");
+    const parsed = saved ? parseFloat(saved) : 8.0;
+    return !isNaN(parsed) && parsed >= 5 && parsed <= 10 ? parsed : 8.0;
   });
   const [activeTab, setActiveTab] = useState<"overview" | "timeline" | "prep">("overview");
   const [searchQuery, setSearchQuery] = useState("");
@@ -87,23 +84,14 @@ const Career = () => {
   const [copiedShortlist, setCopiedShortlist] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
-  const [shortlist, setShortlist] = useState<number[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_shortlisted_companies");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [shortlist, setShortlist] = useState<number[]>(() =>
+    readStorageJson<number[]>("universe_shortlisted_companies", [])
+  );
 
   const itemsPerPage = 8;
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_shortlisted_companies", JSON.stringify(shortlist));
-    } catch {
-      // ignore
-    }
+    writeStorageJson("universe_shortlisted_companies", shortlist);
   }, [shortlist]);
 
   useEffect(() => {

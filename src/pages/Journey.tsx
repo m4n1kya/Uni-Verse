@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageJson, writeStorageJson } from "@/lib/storage";
 import cardJourney from "@/assets/card-journey.jpg";
 
 interface RoadmapItem {
@@ -144,21 +145,14 @@ const Journey = () => {
   const [copiedProgress, setCopiedProgress] = useState(false);
   
   // Pinned Roadmaps
-  const [pinnedRoadmaps, setPinnedRoadmaps] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_pinned_roadmaps");
-      return saved ? JSON.parse(saved) : ["frontend", "devops", "system-design"];
-    } catch {
-      return ["frontend", "devops", "system-design"];
-    }
-  });
+  const [pinnedRoadmaps, setPinnedRoadmaps] = useState<string[]>(() =>
+    readStorageJson<string[]>("universe_pinned_roadmaps", ["frontend", "devops", "system-design"])
+  );
 
   // Completed items per year checklist
   const [completedMilestones, setCompletedMilestones] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem("universe_completed_milestones");
-      if (saved) return JSON.parse(saved);
-    } catch {}
+    const saved = readStorageJson<Record<string, boolean> | null>("universe_completed_milestones", null);
+    if (saved) return saved;
     // default year 1 & 2 items checked
     const defaults: Record<string, boolean> = {};
     initialYears.slice(0, 2).forEach(y => {
@@ -169,15 +163,11 @@ const Journey = () => {
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_pinned_roadmaps", JSON.stringify(pinnedRoadmaps));
-    } catch {}
+    writeStorageJson("universe_pinned_roadmaps", pinnedRoadmaps);
   }, [pinnedRoadmaps]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_completed_milestones", JSON.stringify(completedMilestones));
-    } catch {}
+    writeStorageJson("universe_completed_milestones", completedMilestones);
   }, [completedMilestones]);
 
   useEscapeKey(!!selectedYear, () => setSelectedYear(null));
