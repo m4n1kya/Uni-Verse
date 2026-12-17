@@ -1186,10 +1186,44 @@ const EBooks = () => {
                   )}
 
                   {activeTab === "AI Chat" && (
-                     <div className="glass-card p-4 animate-fade-in text-center py-8">
-                       <MessageCircle className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-                       <h3 className="font-semibold mb-1">AI Assitant Coming Soon</h3>
-                       <p className="text-sm text-muted-foreground">Chat with the materials to clear your doubts instantly.</p>
+                     <div className="glass-card p-5 animate-fade-in space-y-4">
+                       <div className="flex items-start gap-3">
+                         <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                           <MessageCircle className="w-5 h-5" />
+                         </div>
+                         <div>
+                           <h3 className="font-semibold text-sm text-foreground">
+                             Study Copilot: {selectedBook.title}
+                           </h3>
+                           <p className="text-xs text-muted-foreground mt-0.5">
+                             Launch UniVerse Copilot with prefilled study prompts for {selectedBook.code || "this course"}.
+                           </p>
+                         </div>
+                       </div>
+
+                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                         {[
+                           `Create a unit-by-unit study plan for ${selectedBook.title} (${selectedBook.code || "Course"})`,
+                           `What are key exam PYQ topics to focus on in ${selectedBook.title}?`,
+                           `How does ${selectedBook.title} relate to CGPA and core engineering credits?`,
+                           `Recommend faculty office hours or resources for ${selectedBook.title}`,
+                         ].map((promptText, idx) => (
+                           <button
+                             key={idx}
+                             onClick={() => {
+                               handleSelectBook(null);
+                               window.dispatchEvent(
+                                 new CustomEvent("universe:open-copilot", {
+                                   detail: { query: promptText },
+                                 })
+                               );
+                             }}
+                             className="p-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-primary/10 hover:border-primary/30 text-left text-xs text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+                           >
+                             {promptText}
+                           </button>
+                         ))}
+                       </div>
                      </div>
                   )}
                 </div>

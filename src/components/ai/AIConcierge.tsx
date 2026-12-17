@@ -70,9 +70,9 @@ const getSmartCampusResponse = (query: string): SmartResponse => {
       action: { label: "Order at Food Court", path: "/food" }
     };
   }
-  if (lower.includes("book") || lower.includes("library") || lower.includes("note") || lower.includes("pdf") || lower.includes("pyq")) {
+  if (lower.includes("book") || lower.includes("library") || lower.includes("note") || lower.includes("pdf") || lower.includes("pyq") || lower.includes("exam") || lower.includes("study") || lower.includes("unit") || lower.includes("syllabus") || lower.includes("cse") || lower.includes("ece")) {
     return {
-      content: "📚 Academic Hub: Browse over 80+ course subjects categorized by Program Core, Electives, and Skill Development. Unit lecture notes, syllabus PPTs, and question banks are ready for study.",
+      content: "📚 Academic Study Strategy: Start with Unit-1/2 core definitions, practice solved PYQ derivations, and bookmark the subject to your Study Shelf for offline revision. Use the CGPA Engine tab to track target grades.",
       action: { label: "Browse Digital Books", path: "/ebooks" }
     };
   }
@@ -149,6 +149,21 @@ export function AIConcierge() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
 
+  const dispatchMessageRef = useRef<(q: string) => void>();
+
+  useEffect(() => {
+    const handleOpenCopilot = (event: Event) => {
+      const customEvent = event as CustomEvent<{ query?: string }>;
+      setIsOpen(true);
+      if (customEvent.detail?.query) {
+        dispatchMessageRef.current?.(customEvent.detail.query);
+      }
+    };
+
+    window.addEventListener("universe:open-copilot", handleOpenCopilot);
+    return () => window.removeEventListener("universe:open-copilot", handleOpenCopilot);
+  }, []);
+
   const dispatchMessage = (queryText: string) => {
     if (!queryText.trim()) return;
 
@@ -168,6 +183,8 @@ export function AIConcierge() {
       setIsThinking(false);
     }, 400);
   };
+
+  dispatchMessageRef.current = dispatchMessage;
 
   const handleSend = () => {
     dispatchMessage(message);
