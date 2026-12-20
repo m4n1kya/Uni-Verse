@@ -293,7 +293,7 @@ const Transport = () => {
   return (
     <MainLayout>
       {/* Sleek Header */}
-      <div className="relative h-52 md:h-68 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
+      <div className="relative h-52 md:h-72 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
         <img 
           src={cardTransport} 
           alt="Transport" 
@@ -413,7 +413,7 @@ const Transport = () => {
                         {bus.plate}
                       </span>
                       {etaAlerts.includes(bus.id) && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center gap-1">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center gap-1">
                           <BellRing className="w-2.5 h-2.5" />
                           Alert
                         </span>
@@ -711,7 +711,7 @@ const Transport = () => {
                               {stop.name}
                             </span>
                             {stop.state === "current" && (
-                              <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-primary/20 text-primary border border-primary/30">
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
                                 Current Stop
                               </span>
                             )}

@@ -346,7 +346,7 @@ const FoodCourt = () => {
     <>
       <MainLayout>
         {/* Sleek Header */}
-        <div className="relative h-52 md:h-68 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
+        <div className="relative h-52 md:h-72 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
           <img
             src={cardFood}
             alt="Food Court"

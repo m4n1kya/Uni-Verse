@@ -217,7 +217,7 @@ const Career = () => {
     <>
       <MainLayout>
         {/* Sleek Header */}
-        <div className="relative h-52 md:h-68 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
+        <div className="relative h-52 md:h-72 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
           <img src={cardCareer} alt="Career" className="w-full h-full object-cover brightness-[0.6] contrast-[1.1] scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
           <div className="absolute bottom-6 left-6 md:left-8">

@@ -234,7 +234,7 @@ const Faculty = () => {
     <>
       <MainLayout>
         {/* Sleek Header */}
-        <div className="relative h-52 md:h-68 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
+        <div className="relative h-52 md:h-72 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
           <img
             src={cardFaculty}
             alt="Faculty"
@@ -344,7 +344,7 @@ const Faculty = () => {
                           {faculty.department}
                         </span>
                         {hasScheduled && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
                             Booked
                           </span>
                         )}

@@ -247,7 +247,7 @@ const Index = () => {
                 title="Open Quick Command Palette"
               >
                 <span>Quick Jump</span>
-                <kbd className="font-mono text-[10px] px-1 py-0.2 rounded bg-background/60 border border-white/10">Ctrl+K</kbd>
+                <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-background/60 border border-white/10">Ctrl+K</kbd>
               </button>
               <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">Synced via Local Cache</span>
             </div>
