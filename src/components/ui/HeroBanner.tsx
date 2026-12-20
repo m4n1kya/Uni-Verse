@@ -43,8 +43,8 @@ export function HeroBanner({
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
       </div>
 
-      {/* Floating Status Badges Top-Right (Desktop) */}
-      <div className="absolute top-6 right-6 md:right-10 hidden sm:flex items-center gap-2.5 z-10 animate-fade-in">
+      {/* Floating Status Badges Top-Left (Desktop) */}
+      <div className="absolute top-6 left-6 md:left-12 hidden sm:flex items-center gap-2.5 z-10 animate-fade-in">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background/60 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-foreground/90 shadow-lg">
           <Zap className="w-3.5 h-3.5 text-primary" />
           <span>v2.8 Core</span>

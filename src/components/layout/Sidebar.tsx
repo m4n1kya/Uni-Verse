@@ -110,7 +110,7 @@ export function Sidebar() {
                 </span>
               )}
               {!collapsed && item.badge && !isActive && (
-                <span className={cn("text-[9px] font-bold px-1.5 py-0.2 rounded-md border uppercase tracking-wider shrink-0", item.badgeColor)}>
+                <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded-md border uppercase tracking-wider shrink-0", item.badgeColor)}>
                   {item.badge}
                 </span>
               )}

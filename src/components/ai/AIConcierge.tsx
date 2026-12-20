@@ -226,8 +226,10 @@ export function AIConcierge() {
       <button
         onClick={() => setIsOpen(true)}
         aria-label="Open Uni-Verse AI Assistant"
+        aria-expanded={isOpen}
+        title="Ask UniVerse Copilot"
         className={cn(
-          "fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-12 h-12 md:w-13 md:h-13 rounded-2xl bg-gradient-to-tr from-primary to-accent text-primary-foreground flex items-center justify-center transition-all duration-300 hover:scale-105 shadow-xl shadow-primary/30 hover:shadow-primary/50 border border-white/20 select-none cursor-pointer",
+          "fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-tr from-primary to-accent text-primary-foreground flex items-center justify-center transition-all duration-300 hover:scale-105 shadow-xl shadow-primary/30 hover:shadow-primary/50 border border-white/20 select-none cursor-pointer",
           isOpen && "scale-0 opacity-0 pointer-events-none"
         )}
       >
@@ -315,7 +317,7 @@ export function AIConcierge() {
                 {msg.role === "ai" && (
                   <button
                     onClick={() => handleCopy(msg.content, i)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground p-0.5"
+                    className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
                     title="Copy response"
                   >
                     {copiedIndex === i ? (

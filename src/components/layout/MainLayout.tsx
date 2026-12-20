@@ -257,7 +257,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           <button
             onClick={() => setIsCommandOpen(true)}
             aria-label="Search Uni-Verse (Ctrl+K)"
-            className="nav-glass-bar px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-lg border border-white/10 text-muted-foreground hover:text-foreground text-xs transition-all hover:border-white/20 hover:bg-white/[0.04] cursor-pointer"
+            className="h-9 nav-glass-bar px-3.5 rounded-2xl flex items-center gap-2 shadow-lg border border-white/10 text-muted-foreground hover:text-foreground text-xs transition-all hover:border-white/20 hover:bg-white/[0.05] cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-primary" />
             <span className="hidden sm:inline font-medium">Search Uni-Verse...</span>
@@ -289,7 +289,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                   <div className="flex items-center gap-2">
                     <span className="font-display font-semibold text-xs tracking-tight">Campus Advisories</span>
                     {unreadCount > 0 && (
-                      <span className="px-1.5 py-0.2 text-[9px] font-bold rounded-md bg-primary/20 text-primary border border-primary/30">
+                      <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-primary/20 text-primary border border-primary/30">
                         {unreadCount} New
                       </span>
                     )}
@@ -315,9 +315,12 @@ export function MainLayout({ children }: MainLayoutProps) {
                           : "bg-white/[0.02] border-white/5 hover:border-white/10 opacity-75"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-semibold text-foreground text-[11px]">{item.title}</span>
-                        <span className="text-[9px] text-muted-foreground flex items-center gap-1 font-mono">
+                      <div className="flex items-center justify-between mb-1 gap-2">
+                        <span className="font-semibold text-foreground text-[11px] flex items-center gap-1.5">
+                          {item.unread && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+                          {item.title}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground flex items-center gap-1 font-mono shrink-0">
                           <Clock className="w-2.5 h-2.5" />
                           {item.time}
                         </span>
@@ -391,15 +394,13 @@ export function MainLayout({ children }: MainLayoutProps) {
               )}
             </div>
           ) : (
-            <div className="nav-glass-bar px-2 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-lg border border-white/10">
-              <button
-                onClick={() => setIsSignInModalOpen(true)}
-                className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-xs shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                Sign In
-              </button>
-            </div>
+            <button
+              onClick={() => setIsSignInModalOpen(true)}
+              className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-2xl font-semibold text-xs shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 cursor-pointer border border-white/15"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              Sign In
+            </button>
           )}
         </div>
 
