@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageJson, writeStorageJson, writeStorageString } from "@/lib/storage";
 import cardEbooks from "@/assets/card-ebooks.jpg";
 
 const subjects = [
@@ -374,34 +375,20 @@ const EBooks = () => {
       setSearchQuery(paramQuery);
     }
   }, [searchParams]);
-  const [bookmarks, setBookmarks] = useState<any[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_academic_bookmarks");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [bookmarks, setBookmarks] = useState<any[]>(() =>
+    readStorageJson<any[]>("universe_academic_bookmarks", [])
+  );
 
-  const [recentViews, setRecentViews] = useState<any[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_recent_views");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [recentViews, setRecentViews] = useState<any[]>(() =>
+    readStorageJson<any[]>("universe_recent_views", [])
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_academic_bookmarks", JSON.stringify(bookmarks));
-    } catch {}
+    writeStorageJson("universe_academic_bookmarks", bookmarks);
   }, [bookmarks]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_recent_views", JSON.stringify(recentViews));
-    } catch {}
+    writeStorageJson("universe_recent_views", recentViews);
   }, [recentViews]);
 
   const handleSelectBook = (book: any) => {
@@ -485,9 +472,7 @@ const EBooks = () => {
       return;
     }
     const clamped = Math.min(10, Math.max(5, numeric)).toFixed(1);
-    try {
-      localStorage.setItem("universe_career_gpa", clamped);
-    } catch {}
+    writeStorageString("universe_career_gpa", clamped);
     toast({
       title: "Synced to Career Predictor 🎯",
       description: `Placement eligibility cutoff slider updated to ${clamped} CGPA.`,
@@ -511,13 +496,8 @@ const EBooks = () => {
     "Humanities Elective"
   ];
   const [cgpaCredits, setCgpaCredits] = useState<{ grade: string; credits: string }[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_cgpa_credits");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
+    const saved = readStorageJson<{ grade: string; credits: string }[] | null>("universe_cgpa_credits", null);
+    if (Array.isArray(saved) && saved.length > 0) return saved;
     return [
       { grade: "S", credits: "4" },
       { grade: "A", credits: "3" },
@@ -526,9 +506,7 @@ const EBooks = () => {
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_cgpa_credits", JSON.stringify(cgpaCredits));
-    } catch {}
+    writeStorageJson("universe_cgpa_credits", cgpaCredits);
   }, [cgpaCredits]);
   const [showCalculator, setShowCalculator] = useState(false);
 

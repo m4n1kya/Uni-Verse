@@ -33,3 +33,19 @@ export function readStorageString(key: string): string | null {
     return null;
   }
 }
+
+export function writeStorageString(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or sandbox security errors cleanly
+  }
+}
+
+export function removeStorageKey(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}

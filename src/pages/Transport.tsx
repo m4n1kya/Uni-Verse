@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageJson, writeStorageJson } from "@/lib/storage";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Bus,
@@ -177,23 +178,13 @@ const Transport = () => {
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
 
-  const [favoriteRoutes, setFavoriteRoutes] = useState<number[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_favorite_routes");
-      return saved ? JSON.parse(saved) : [1];
-    } catch {
-      return [1];
-    }
-  });
+  const [favoriteRoutes, setFavoriteRoutes] = useState<number[]>(() =>
+    readStorageJson<number[]>("universe_favorite_routes", [1])
+  );
 
-  const [etaAlerts, setEtaAlerts] = useState<number[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_transit_alerts");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [etaAlerts, setEtaAlerts] = useState<number[]>(() =>
+    readStorageJson<number[]>("universe_transit_alerts", [])
+  );
 
   useEscapeKey(!!activeRouteModal || showEmergencyModal, () => {
     setActiveRouteModal(null);
@@ -217,11 +208,7 @@ const Transport = () => {
       });
     }
     setFavoriteRoutes(updated);
-    try {
-      localStorage.setItem("universe_favorite_routes", JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    writeStorageJson("universe_favorite_routes", updated);
   };
 
   const filteredRoutes = busSchedules
@@ -260,11 +247,7 @@ const Transport = () => {
       : [...etaAlerts, route.id];
 
     setEtaAlerts(updated);
-    try {
-      localStorage.setItem("universe_transit_alerts", JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    writeStorageJson("universe_transit_alerts", updated);
 
     toast({
       title: isAlreadyActive ? "ETA Alert Cancelled" : "Transit Reminder Scheduled 🔔",

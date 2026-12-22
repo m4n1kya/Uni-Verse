@@ -32,7 +32,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEscapeKey } from "@/hooks/use-escape-key";
-import { readStorageJson, readStorageString, writeStorageJson } from "@/lib/storage";
+import { readStorageJson, readStorageString, writeStorageJson, writeStorageString } from "@/lib/storage";
 import cardCareer from "@/assets/card-career.jpg";
 import { companiesData, Company } from "@/data/companies";
 
@@ -95,11 +95,7 @@ const Career = () => {
   }, [shortlist]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_career_gpa", userGPA.toFixed(1));
-    } catch {
-      // ignore
-    }
+    writeStorageString("universe_career_gpa", userGPA.toFixed(1));
   }, [userGPA]);
 
   const handleResetFilters = () => {

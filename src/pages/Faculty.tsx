@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageJson, writeStorageJson, removeStorageKey } from "@/lib/storage";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Search,
@@ -135,14 +136,9 @@ const Faculty = () => {
   const [selectedPurpose, setSelectedPurpose] = useState(consultationPurposes[0]);
   const [showAppointmentsModal, setShowAppointmentsModal] = useState(false);
 
-  const [bookedAppointments, setBookedAppointments] = useState<BookedConsultation[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_faculty_consultations");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [bookedAppointments, setBookedAppointments] = useState<BookedConsultation[]>(() =>
+    readStorageJson<BookedConsultation[]>("universe_faculty_consultations", [])
+  );
 
   useEscapeKey(!!selectedFaculty || showAppointmentsModal, () => {
     setSelectedFaculty(null);
@@ -189,11 +185,7 @@ const Faculty = () => {
 
     const updated = [newAppointment, ...bookedAppointments];
     setBookedAppointments(updated);
-    try {
-      localStorage.setItem("universe_faculty_consultations", JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    writeStorageJson("universe_faculty_consultations", updated);
 
     toast({
       title: "Consultation Confirmed! 📅",
@@ -206,11 +198,7 @@ const Faculty = () => {
   const handleCancelAppointment = (id: string, name: string) => {
     const updated = bookedAppointments.filter((a) => a.id !== id);
     setBookedAppointments(updated);
-    try {
-      localStorage.setItem("universe_faculty_consultations", JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    writeStorageJson("universe_faculty_consultations", updated);
     toast({
       title: "Appointment Cancelled",
       description: `Your consultation with ${name} has been removed.`,
@@ -219,11 +207,7 @@ const Faculty = () => {
 
   const handleClearAppointments = () => {
     setBookedAppointments([]);
-    try {
-      localStorage.removeItem("universe_faculty_consultations");
-    } catch {
-      // ignore
-    }
+    removeStorageKey("universe_faculty_consultations");
     toast({
       title: "Schedule Cleared",
       description: "All consultation records removed from local storage.",
