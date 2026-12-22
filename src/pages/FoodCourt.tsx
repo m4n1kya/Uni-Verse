@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useEscapeKey } from "@/hooks/use-escape-key";
+import { readStorageJson, writeStorageJson, removeStorageKey } from "@/lib/storage";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Star,
@@ -152,7 +153,9 @@ type DietFilterType = typeof dietFilters[number];
 const FoodCourt = () => {
   const { toast } = useToast();
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    readStorageJson<CartItem[]>("universe_foodcourt_cart", [])
+  );
   const [showPayment, setShowPayment] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("UPI (PhonePe/GPay)");
   const [activeDietFilter, setActiveDietFilter] = useState<DietFilterType>("All Items");
@@ -161,14 +164,13 @@ const FoodCourt = () => {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
-  const [orderHistory, setOrderHistory] = useState<ConfirmedOrder[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_foodcourt_order_history");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [orderHistory, setOrderHistory] = useState<ConfirmedOrder[]>(() =>
+    readStorageJson<ConfirmedOrder[]>("universe_foodcourt_order_history", [])
+  );
+
+  useEffect(() => {
+    writeStorageJson("universe_foodcourt_cart", cart);
+  }, [cart]);
 
   useEscapeKey(
     !!selectedVendor || showPayment || !!confirmedOrder || showHistoryModal,
@@ -251,11 +253,7 @@ const FoodCourt = () => {
     setConfirmedOrder(newOrder);
     const updatedHistory = [newOrder, ...orderHistory.filter(o => o.orderId !== newOrder.orderId)].slice(0, 15);
     setOrderHistory(updatedHistory);
-    try {
-      localStorage.setItem("universe_foodcourt_order_history", JSON.stringify(updatedHistory));
-    } catch {
-      // ignore
-    }
+    writeStorageJson("universe_foodcourt_order_history", updatedHistory);
 
     setShowPayment(false);
     setSelectedVendor(null);
@@ -289,11 +287,7 @@ const FoodCourt = () => {
 
   const handleClearHistory = () => {
     setOrderHistory([]);
-    try {
-      localStorage.removeItem("universe_foodcourt_order_history");
-    } catch {
-      // ignore
-    }
+    removeStorageKey("universe_foodcourt_order_history");
     toast({
       title: "Order History Cleared",
       description: "Past digital tokens and receipts removed from cache.",
@@ -575,9 +569,37 @@ const FoodCourt = () => {
 
               {/* Menu Items List */}
               <div className="space-y-3">
-                {selectedVendor.menu
-                  .filter((m) => matchesDiet(m) && (!normalizedQuery || m.name.toLowerCase().includes(normalizedQuery) || selectedVendor.name.toLowerCase().includes(normalizedQuery)))
-                  .map((item) => {
+                {(() => {
+                  const vendorDishes = selectedVendor.menu.filter(
+                    (m) =>
+                      matchesDiet(m) &&
+                      (!normalizedQuery ||
+                        m.name.toLowerCase().includes(normalizedQuery) ||
+                        selectedVendor.name.toLowerCase().includes(normalizedQuery))
+                  );
+
+                  if (vendorDishes.length === 0) {
+                    return (
+                      <div className="py-8 text-center rounded-xl border border-dashed border-white/10 bg-white/[0.01] space-y-2.5">
+                        <p className="text-xs text-muted-foreground">
+                          No dishes match current search or dietary filter at {selectedVendor.name}.
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setActiveDietFilter("All Items");
+                            setSearchQuery("");
+                          }}
+                          className="h-8 rounded-xl text-xs border-white/10 hover:bg-white/[0.05]"
+                        >
+                          Show All {selectedVendor.menu.length} Dishes
+                        </Button>
+                      </div>
+                    );
+                  }
+
+                  return vendorDishes.map((item) => {
                     const cartItem = cart.find(
                       (c) => c.item.id === item.id && c.item.name === item.name && c.vendorName === selectedVendor.name
                     );
@@ -637,7 +659,8 @@ const FoodCourt = () => {
                         </div>
                       </div>
                     );
-                  })}
+                  });
+                })()}
               </div>
 
               <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between">
