@@ -26,6 +26,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { readStorageJson, writeStorageJson, removeStorageKey } from "@/lib/storage";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -105,22 +106,13 @@ export function MainLayout({ children }: MainLayoutProps) {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   
   // Persistent Auth State
-  const [isUserLoggedIn, setIsUserLoggedIn] = useState(() => {
-    try {
-      return !!localStorage.getItem("universe_auth_user");
-    } catch {
-      return false;
-    }
-  });
+  const [isUserLoggedIn, setIsUserLoggedIn] = useState(
+    () => !!readStorageJson<{ email: string } | null>("universe_auth_user", null)
+  );
 
-  const [userEmail, setUserEmail] = useState(() => {
-    try {
-      const saved = localStorage.getItem("universe_auth_user");
-      return saved ? JSON.parse(saved).email : "";
-    } catch {
-      return "";
-    }
-  });
+  const [userEmail, setUserEmail] = useState(
+    () => readStorageJson<{ email: string } | null>("universe_auth_user", null)?.email || ""
+  );
 
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
@@ -130,23 +122,29 @@ export function MainLayout({ children }: MainLayoutProps) {
   const [commandQuery, setCommandQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const commandInputRef = useRef<HTMLInputElement>(null);
+  const topBarRef = useRef<HTMLDivElement>(null);
 
   // Notification Center State
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<CampusNotification[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_campus_notifications");
-      return saved ? JSON.parse(saved) : initialNotifications;
-    } catch {
-      return initialNotifications;
-    }
-  });
+  const [notifications, setNotifications] = useState<CampusNotification[]>(() =>
+    readStorageJson<CampusNotification[]>("universe_campus_notifications", initialNotifications)
+  );
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_campus_notifications", JSON.stringify(notifications));
-    } catch {}
+    writeStorageJson("universe_campus_notifications", notifications);
   }, [notifications]);
+
+  useEffect(() => {
+    if (!isNotificationsOpen && !isProfileDropdownOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (topBarRef.current && !topBarRef.current.contains(event.target as Node)) {
+        setIsNotificationsOpen(false);
+        setIsProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isNotificationsOpen, isProfileDropdownOpen]);
 
   // Global Keyboard Shortcuts (Ctrl+K / Cmd+K and Esc)
   useEffect(() => {
@@ -202,9 +200,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     setIsUserLoggedIn(false);
     setUserEmail("");
     setIsProfileDropdownOpen(false);
-    try {
-      localStorage.removeItem("universe_auth_user");
-    } catch {}
+    removeStorageKey("universe_auth_user");
     toast.success("Successfully signed out!");
   };
 
@@ -226,9 +222,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     setIsUserLoggedIn(true);
     setUserEmail(emailInput);
     setIsSignInModalOpen(false);
-    try {
-      localStorage.setItem("universe_auth_user", JSON.stringify({ email: emailInput, signedInAt: Date.now() }));
-    } catch {}
+    writeStorageJson("universe_auth_user", { email: emailInput, signedInAt: Date.now() });
     toast.success(`Welcome back, ${getFirstName(emailInput)}!`);
   };
 
@@ -252,7 +246,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       <Sidebar />
       <main className="flex-1 pb-20 md:pb-0 overflow-x-hidden relative">
         {/* Sleek Top Navigation Action Bar */}
-        <div className="absolute top-4 right-4 md:top-6 md:right-6 z-[60] flex items-center gap-2.5 animate-fade-in">
+        <div ref={topBarRef} className="absolute top-4 right-4 md:top-6 md:right-6 z-[60] flex items-center gap-2.5 animate-fade-in">
           {/* Quick Omnisearch Command Palette Trigger */}
           <button
             onClick={() => setIsCommandOpen(true)}

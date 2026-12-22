@@ -13,6 +13,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { readStorageString, writeStorageString } from "@/lib/storage";
 
 interface NavItem {
   icon: any;
@@ -37,21 +38,15 @@ const navItems: NavItem[] = [
  * Handles collapsible state, telemetry status, and accessible navigation.
  */
 export function Sidebar() {
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem("universe_sidebar_collapsed") === "true";
-    } catch {
-      return false;
-    }
-  });
+  const [collapsed, setCollapsed] = useState<boolean>(
+    () => readStorageString("universe_sidebar_collapsed") === "true"
+  );
   const location = useLocation();
 
   const handleToggleCollapse = () => {
     setCollapsed((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem("universe_sidebar_collapsed", String(next));
-      } catch {}
+      writeStorageString("universe_sidebar_collapsed", String(next));
       return next;
     });
   };

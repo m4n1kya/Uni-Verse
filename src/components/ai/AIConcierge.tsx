@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MessageCircle, X, Send, Sparkles, Bot, Trash2, Copy, Check, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { readStorageJson, writeStorageJson } from "@/lib/storage";
 
 interface CampusAction {
   label: string;
@@ -98,27 +99,16 @@ export function AIConcierge() {
   const [isThinking, setIsThinking] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    try {
-      const saved = localStorage.getItem("universe_copilot_chat");
-      return saved ? JSON.parse(saved) : [
-        { 
-          role: "ai", 
-          content: "Hey there! I'm your Uni-Verse campus copilot. Ask me about shuttle arrivals, faculty cabins, cafeteria specials, or placement cutoffs! 🎓",
-          time: "Just now",
-          action: { label: "Explore Platform Hubs", path: "/" }
-        }
-      ];
-    } catch {
-      return [
-        { 
-          role: "ai", 
-          content: "Hey there! I'm your Uni-Verse campus copilot. Ask me about shuttle arrivals, faculty cabins, cafeteria specials, or placement cutoffs! 🎓",
-          time: "Just now"
-        }
-      ];
-    }
-  });
+  const [messages, setMessages] = useState<ChatMessage[]>(() =>
+    readStorageJson<ChatMessage[]>("universe_copilot_chat", [
+      {
+        role: "ai",
+        content: "Hey there! I'm your Uni-Verse campus copilot. Ask me about shuttle arrivals, faculty cabins, cafeteria specials, or placement cutoffs! 🎓",
+        time: "Just now",
+        action: { label: "Explore Platform Hubs", path: "/" },
+      },
+    ])
+  );
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -133,9 +123,7 @@ export function AIConcierge() {
   }, [messages, isThinking, isOpen]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("universe_copilot_chat", JSON.stringify(messages));
-    } catch {}
+    writeStorageJson("universe_copilot_chat", messages);
   }, [messages]);
 
   useEffect(() => {
