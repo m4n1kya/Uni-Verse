@@ -470,11 +470,22 @@ export function MainLayout({ children }: MainLayoutProps) {
                       </p>
                     </div>
                   </div>
-                  <ArrowRight
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      selectedIdx === i ? "text-primary-foreground" : "text-muted-foreground"
-                    }`}
-                  />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                        selectedIdx === i
+                          ? "bg-primary-foreground/15 border-white/20 text-primary-foreground"
+                          : "bg-white/[0.03] border-white/10 text-muted-foreground"
+                      }`}
+                    >
+                      {cmd.category === "Hubs & Portals" ? "Hub" : "Action"}
+                    </span>
+                    <ArrowRight
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        selectedIdx === i ? "text-primary-foreground" : "text-muted-foreground"
+                      }`}
+                    />
+                  </div>
                 </div>
               ))}
 

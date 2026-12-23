@@ -59,8 +59,8 @@ export function Sidebar() {
       )}
     >
       {/* Logo Header */}
-      <div className="flex items-center gap-3 p-4 border-b border-sidebar-border/60">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center glow-primary shadow-lg shrink-0">
+      <div className={cn("flex items-center gap-3 p-4 border-b border-sidebar-border/60", collapsed && "justify-center px-2")}>
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center glow-primary shadow-lg shrink-0 ring-1 ring-white/20">
           <Sparkles className="w-5 h-5 text-primary-foreground" />
         </div>
         {!collapsed && (
@@ -88,6 +88,7 @@ export function Sidebar() {
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                collapsed && "justify-center px-2",
                 isActive
                   ? "bg-gradient-to-r from-primary/15 to-primary/5 text-primary border border-primary/25 shadow-sm font-semibold"
                   : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
@@ -109,7 +110,7 @@ export function Sidebar() {
                   {item.badge}
                 </span>
               )}
-              {isActive && (
+              {!collapsed && isActive && (
                 <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))] shrink-0" />
               )}
             </Link>
@@ -118,7 +119,7 @@ export function Sidebar() {
       </nav>
 
       {/* Campus Telemetry Status */}
-      {!collapsed && (
+      {!collapsed ? (
         <div className="px-3 py-2 mx-3 mb-2 rounded-xl bg-muted/30 border border-white/5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
@@ -127,7 +128,14 @@ export function Sidebar() {
             </span>
             <span className="text-[11px] font-medium text-muted-foreground">Campus Network</span>
           </div>
-          <span className="text-[10px] font-mono text-emerald-400 font-medium">GPS Telemetry Online</span>
+          <span className="text-[10px] font-mono text-emerald-400 font-medium">GPS Online</span>
+        </div>
+      ) : (
+        <div className="mx-auto mb-2 p-2 rounded-xl bg-muted/30 border border-white/5" title="Campus Network: GPS Telemetry Online">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
         </div>
       )}
 
