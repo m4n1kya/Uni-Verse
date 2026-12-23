@@ -225,6 +225,8 @@ const Faculty = () => {
             className="w-full h-full object-cover brightness-[0.6] contrast-[1.1] scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.18),transparent_60%)] pointer-events-none" />
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
           <div className="absolute bottom-6 left-6 md:left-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 backdrop-blur-md mb-2">
               <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -306,13 +308,23 @@ const Faculty = () => {
               return (
               <div
                 key={faculty.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   setSelectedFaculty(faculty);
                   setIsBooking(false);
                 }}
-                className="sleek-card p-5 cursor-pointer hover:border-primary/40 transition-all animate-fade-in group flex flex-col justify-between"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedFaculty(faculty);
+                    setIsBooking(false);
+                  }
+                }}
+                className="sleek-card relative overflow-hidden p-5 cursor-pointer hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 animate-fade-in group flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 style={{ animationDelay: `${(index % 12) * 0.03}s` }}
               >
+                <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                 <div>
                   {/* Avatar & Header */}
                   <div className="flex items-start gap-3.5 mb-4">

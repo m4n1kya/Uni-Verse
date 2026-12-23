@@ -276,6 +276,8 @@ const Journey = () => {
       <div className="relative h-52 md:h-72 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
         <img src={cardJourney} alt="Journey" className="w-full h-full object-cover brightness-[0.6] contrast-[1.1] scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.18),transparent_60%)] pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
         <div className="absolute bottom-6 left-6 md:left-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 backdrop-blur-md mb-2">
             <Sparkles className="w-3.5 h-3.5 text-primary" />

@@ -216,6 +216,8 @@ const Career = () => {
         <div className="relative h-52 md:h-72 overflow-hidden rounded-b-3xl border-b border-white/[0.08]">
           <img src={cardCareer} alt="Career" className="w-full h-full object-cover brightness-[0.6] contrast-[1.1] scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.18),transparent_60%)] pointer-events-none" />
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
           <div className="absolute bottom-6 left-6 md:left-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 backdrop-blur-md mb-2">
               <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -445,12 +447,21 @@ const Career = () => {
                   return (
                     <div
                       key={company.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => handleSelect(company)}
-                      className={`sleek-card p-5 cursor-pointer transition-all duration-300 animate-fade-in group flex flex-col h-full hover:border-primary/40 relative ${
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleSelect(company);
+                        }
+                      }}
+                      className={`sleek-card overflow-hidden p-5 cursor-pointer transition-all duration-300 animate-fade-in group flex flex-col h-full hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary relative ${
                         isEligible ? "hover:-translate-y-1.5" : "opacity-60"
                       }`}
                       style={{ animationDelay: `${(index % 8) * 0.05}s` }}
                     >
+                      <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-3.5 min-w-0">
                           <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${company.color} flex items-center justify-center text-lg font-bold text-white shadow-md shrink-0`}>
