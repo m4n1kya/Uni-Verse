@@ -111,6 +111,7 @@ export function AIConcierge() {
   );
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -121,6 +122,14 @@ export function AIConcierge() {
       scrollToBottom();
     }
   }, [messages, isThinking, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   useEffect(() => {
     writeStorageJson("universe_copilot_chat", messages);
@@ -217,7 +226,7 @@ export function AIConcierge() {
         aria-expanded={isOpen}
         title="Ask UniVerse Copilot"
         className={cn(
-          "fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-tr from-primary to-accent text-primary-foreground flex items-center justify-center transition-all duration-300 hover:scale-105 shadow-xl shadow-primary/30 hover:shadow-primary/50 border border-white/20 select-none cursor-pointer",
+          "fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-tr from-primary to-accent text-primary-foreground flex items-center justify-center transition-all duration-300 hover:scale-105 shadow-xl shadow-primary/30 hover:shadow-primary/50 border border-white/20 select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           isOpen && "scale-0 opacity-0 pointer-events-none"
         )}
       >
@@ -226,11 +235,14 @@ export function AIConcierge() {
 
       {/* Modern Sleek Chat Panel */}
       <div
+        role={isOpen ? "dialog" : undefined}
+        aria-label="UniVerse Copilot"
         className={cn(
-          "fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-[calc(100vw-2rem)] md:w-96 h-[540px] max-h-[75vh] sleek-card border border-white/10 shadow-2xl flex flex-col transition-all duration-300 transform bg-card/95 backdrop-blur-2xl",
+          "fixed bottom-24 right-4 md:bottom-6 md:right-6 z-50 w-[calc(100vw-2rem)] md:w-96 h-[540px] max-h-[75vh] sleek-card overflow-hidden border border-white/10 shadow-2xl flex flex-col transition-all duration-300 transform bg-card/95 backdrop-blur-2xl",
           isOpen ? "scale-100 opacity-100" : "scale-90 opacity-0 pointer-events-none"
         )}
       >
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
         {/* Header */}
         <div className="flex items-center justify-between p-3.5 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
@@ -348,6 +360,7 @@ export function AIConcierge() {
         <div className="p-3 border-t border-white/[0.08]">
           <div className="flex items-center gap-2">
             <input
+              ref={inputRef}
               type="text"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
