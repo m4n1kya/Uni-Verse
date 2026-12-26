@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ContentRail } from "@/components/ui/ContentRail";
-import { ContentCard } from "@/components/ui/ContentCard";
-import { SubjectGrid, SubjectCard } from "@/components/ui/SubjectGrid";
+import { SubjectCard } from "@/components/ui/SubjectGrid";
 import { Search, BookOpen, Calculator, Bookmark, Star, FileText, MessageCircle, X, Copy, Check, Trash2, Target } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -348,17 +347,6 @@ const faculties = [
   },
 ];
 
-const gridSubjects = [
-  { id: 1, title: "Data Structures", code: "CSE2003", category: "CS" },
-  { id: 2, title: "Calculus", code: "MAT1011", category: "Math" },
-  { id: 3, title: "Thermodynamics", code: "MEE2001", category: "Engineering" },
-  { id: 4, title: "Quantum Physics", code: "PHY1001", category: "Science" },
-  { id: 5, title: "Digital Logic", code: "CSE2001", category: "CS" },
-  { id: 6, title: "Linear Algebra", code: "MAT2002", category: "Math" },
-  { id: 7, title: "Fluid Mechanics", code: "MEE2002", category: "Engineering" },
-  { id: 8, title: "Psychology", code: "HUM1001", category: "Humanities" },
-];
-
 const EBooks = () => {
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
@@ -493,7 +481,8 @@ const EBooks = () => {
     "Project & Internships",
     "Multidisciplinary Elective",
     "Natural Science Elective",
-    "Humanities Elective"
+    "Humanities Elective",
+    "Open Elective"
   ];
   const [cgpaCredits, setCgpaCredits] = useState<{ grade: string; credits: string }[]>(() => {
     const saved = readStorageJson<{ grade: string; credits: string }[] | null>("universe_cgpa_credits", null);
@@ -563,12 +552,6 @@ const EBooks = () => {
     view.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
     view.author?.toLowerCase().includes(searchQuery.toLowerCase()) || 
     view.subject?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const filteredGridSubjects = gridSubjects.filter(subject => 
-    subject.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    subject.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    subject.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const gradePoints: Record<string, number> = {
@@ -675,8 +658,17 @@ const EBooks = () => {
               {filteredFaculties.map((faculty) => (
                 <div
                   key={faculty.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => { setViewAllFaculties(false); handleSelectFaculty(faculty); }}
-                  className="glass-card p-4 flex flex-col items-center text-center cursor-pointer hover:shadow-[0_8px_30px_hsl(var(--primary)/0.3)] hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setViewAllFaculties(false);
+                      handleSelectFaculty(faculty);
+                    }
+                  }}
+                  className="glass-card p-4 flex flex-col items-center text-center cursor-pointer hover:shadow-[0_8px_30px_hsl(var(--primary)/0.3)] hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <div className="absolute top-0 left-0 w-full h-1 border-t-2 border-t-primary/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none" />
                   <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-3">
@@ -712,8 +704,18 @@ const EBooks = () => {
                 placeholder="Search across 80+ subjects, codes, or lecture notes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-11 bg-white/[0.03] border-white/10 rounded-xl text-sm"
+                className="pl-10 pr-10 h-11 bg-white/[0.03] border-white/10 rounded-xl text-sm"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
             <div className="flex gap-2">
               <Button
@@ -891,9 +893,17 @@ const EBooks = () => {
                 {bookmarks.map((bookmark) => (
                   <div 
                     key={bookmark.id} 
-                    className="glass-card p-4 flex gap-4 cursor-pointer hover:border-primary/50 transition-colors"
+                    role="button"
+                    tabIndex={0}
+                    className="glass-card p-4 flex gap-4 cursor-pointer hover:border-primary/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     onClick={() => {
                       handleSelectBook(bookmark);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleSelectBook(bookmark);
+                      }
                     }}
                   >
                     <div className="w-12 h-16 rounded overflow-hidden flex-shrink-0">
@@ -943,8 +953,16 @@ const EBooks = () => {
             {filteredFaculties.map((faculty) => (
               <div 
                 key={faculty.id} 
+                role="button"
+                tabIndex={0}
                 onClick={() => handleSelectFaculty(faculty)}
-                className="glass-card w-48 md:w-56 p-4 flex flex-col items-center text-center cursor-pointer hover:shadow-[0_8px_30px_hsl(var(--primary)/0.3)] hover:-translate-y-2 transition-all duration-300 group shrink-0 relative overflow-hidden"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSelectFaculty(faculty);
+                  }
+                }}
+                className="glass-card w-48 md:w-56 p-4 flex flex-col items-center text-center cursor-pointer hover:shadow-[0_8px_30px_hsl(var(--primary)/0.3)] hover:-translate-y-2 transition-all duration-300 group shrink-0 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="absolute top-0 left-0 w-full h-1 border-t-2 border-t-primary/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none" />
                 <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-10" />
@@ -980,11 +998,20 @@ const EBooks = () => {
               {filteredRecentBooks.map((view, idx) => (
                 <div
                   key={`${view.type}-${view.id}-${idx}`}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     if (view.type === 'faculty') handleSelectFaculty(view.original);
                     else handleSelectBook(view.original);
                   }}
-                  className="glass-card p-4 flex items-center gap-4 cursor-pointer hover:-translate-y-1 hover:shadow-[0_8px_30px_hsl(var(--primary)/0.2)] transition-all duration-300 group"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (view.type === 'faculty') handleSelectFaculty(view.original);
+                      else handleSelectBook(view.original);
+                    }
+                  }}
+                  className="glass-card relative overflow-hidden p-4 flex items-center gap-4 cursor-pointer hover:-translate-y-1 hover:shadow-[0_8px_30px_hsl(var(--primary)/0.2)] transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="w-12 h-16 rounded-lg bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center relative z-10">
@@ -1002,6 +1029,33 @@ const EBooks = () => {
               ))}
             </div>
           </section>
+        )}
+        {/* Empty Search / Category Fallback */}
+        {filteredSubjects.length === 0 && filteredFaculties.length === 0 && filteredRecentBooks.length === 0 && (
+          <div className="p-8 md:p-14 text-center animate-fade-in">
+            <div className="sleek-card max-w-md mx-auto p-6 md:p-8 border border-white/10">
+              <BookOpen className="w-10 h-10 text-primary/70 mx-auto mb-3" />
+              <h3 className="font-display font-semibold text-base text-foreground">
+                No Matching Study Materials
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                No courses or faculty resources matched{" "}
+                {searchQuery ? `"${searchQuery}"` : "the selected filter"}
+                {selectedCategory !== "All" ? ` in ${selectedCategory}` : ""}.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                }}
+                className="mt-4 rounded-xl text-xs border-white/10 hover:border-primary/40"
+              >
+                Reset Search & Category
+              </Button>
+            </div>
+          </div>
         )}
         </>
         )}
@@ -1085,22 +1139,39 @@ const EBooks = () => {
                       </div>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         {selectedBook.modules ? (
-                          selectedBook.modules
-                            .filter((module: any) => module.title.toLowerCase().includes(moduleSearch.toLowerCase()))
-                            .map((module: any, idx: number) => (
-                            <li key={idx}>
-                              <a
-                                href={module.path}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50 group"
-                              >
-                                <FileText className="w-4 h-4 text-primary shrink-0" />
-                                <span className="flex-1 truncate">{module.title}</span>
-                                <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">Open PDF →</span>
-                              </a>
-                            </li>
-                          ))
+                          (() => {
+                            const matchingModules = selectedBook.modules.filter((module: any) =>
+                              module.title.toLowerCase().includes(moduleSearch.toLowerCase())
+                            );
+                            if (matchingModules.length === 0) {
+                              return (
+                                <li className="py-4 text-center text-xs text-muted-foreground">
+                                  No units matching "{moduleSearch}".{" "}
+                                  <button
+                                    type="button"
+                                    onClick={() => setModuleSearch("")}
+                                    className="text-primary hover:underline cursor-pointer"
+                                  >
+                                    Clear filter
+                                  </button>
+                                </li>
+                              );
+                            }
+                            return matchingModules.map((module: any, idx: number) => (
+                              <li key={idx}>
+                                <a
+                                  href={module.path}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50 group"
+                                >
+                                  <FileText className="w-4 h-4 text-primary shrink-0" />
+                                  <span className="flex-1 truncate">{module.title}</span>
+                                  <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">Open PDF →</span>
+                                </a>
+                              </li>
+                            ));
+                          })()
                         ) : (
                           <>
                             <li className="flex items-center gap-2">
@@ -1136,24 +1207,43 @@ const EBooks = () => {
                         )}
                       </div>
                       {selectedBook.questions && selectedBook.questions.length > 0 ? (
-                        <ul className="space-y-2 text-sm text-muted-foreground">
-                          {selectedBook.questions
-                            .filter((q: any) => q.title.toLowerCase().includes(moduleSearch.toLowerCase()))
-                            .map((q: any, idx: number) => (
-                            <li key={idx}>
-                              <a
-                                href={q.path}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50 group"
-                              >
-                                <BookOpen className="w-4 h-4 text-primary shrink-0" />
-                                <span className="flex-1 truncate">{q.title}</span>
-                                <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">View Paper →</span>
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
+                        (() => {
+                          const matchingQuestions = selectedBook.questions.filter((q: any) =>
+                            q.title.toLowerCase().includes(moduleSearch.toLowerCase())
+                          );
+                          if (matchingQuestions.length === 0) {
+                            return (
+                              <div className="py-4 text-center text-xs text-muted-foreground">
+                                No question papers matching "{moduleSearch}".{" "}
+                                <button
+                                  type="button"
+                                  onClick={() => setModuleSearch("")}
+                                  className="text-primary hover:underline cursor-pointer"
+                                >
+                                  Clear filter
+                                </button>
+                              </div>
+                            );
+                          }
+                          return (
+                            <ul className="space-y-2 text-sm text-muted-foreground">
+                              {matchingQuestions.map((q: any, idx: number) => (
+                                <li key={idx}>
+                                  <a
+                                    href={q.path}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-2 hover:text-primary transition-colors p-2 rounded-lg hover:bg-muted/50 group"
+                                  >
+                                    <BookOpen className="w-4 h-4 text-primary shrink-0" />
+                                    <span className="flex-1 truncate">{q.title}</span>
+                                    <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">View Paper →</span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          );
+                        })()
                       ) : (
                         <div className="text-center py-6">
                           <BookOpen className="w-10 h-10 text-muted-foreground mx-auto mb-2 opacity-40" />
