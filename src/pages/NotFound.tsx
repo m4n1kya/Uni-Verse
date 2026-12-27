@@ -28,10 +28,12 @@ const NotFound = () => {
   return (
     <div className="min-h-screen w-full bg-background flex items-center justify-center p-4 relative overflow-hidden select-none">
       {/* Ambient Radial Background Glows */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(238_85%_65%/0.08),transparent_60%)] pointer-events-none" />
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] bg-accent/10 rounded-full blur-[100px] pointer-events-none" />
 
-      <div className="sleek-card w-full max-w-lg p-8 md:p-12 text-center relative z-10 border border-white/10 shadow-2xl bg-card/90 backdrop-blur-2xl animate-scale-in">
+      <div className="sleek-card overflow-hidden w-full max-w-lg p-8 md:p-12 text-center relative z-10 border border-white/10 shadow-2xl bg-card/90 backdrop-blur-2xl animate-scale-in">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
         {/* Glowing 404 Display */}
         <div className="relative mb-4">
           <span className="font-display font-extrabold text-7xl md:text-9xl gradient-text tracking-tighter drop-shadow-sm block">
@@ -87,7 +89,7 @@ const NotFound = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-primary/10 border border-white/5 hover:border-primary/25 text-xs text-muted-foreground hover:text-primary transition-all font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-primary/10 border border-white/5 hover:border-primary/25 text-xs text-muted-foreground hover:text-primary transition-all font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <link.icon className="w-3.5 h-3.5" />
                 {link.label}

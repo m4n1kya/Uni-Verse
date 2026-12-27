@@ -160,7 +160,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, clas
       className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b ${config.cardBg} backdrop-blur-xl p-5 min-h-[164px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:border-white/20 cursor-pointer shadow-lg hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${config.shadowGlow} ${className}`}
     >
       {/* Glossy inner top highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-50 pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-60 group-hover:opacity-90 transition-opacity pointer-events-none" />
       
       {/* Subtle Category Gradient Background */}
       <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-gradient-to-br from-current to-transparent ${config.text}`} />
@@ -176,7 +176,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, clas
           <div className={`w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 ${config.text}`}>
             <Icon className="w-4 h-4" />
           </div>
-          <span className="text-sm font-mono font-bold text-white/90 tracking-wider truncate">
+          <span className="text-xs font-mono font-bold text-white/90 tracking-wider px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10 truncate">
             {subject.code}
           </span>
         </div>
@@ -208,7 +208,8 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, onClick, clas
 
 export const SubjectGrid: React.FC<SubjectGridProps> = ({ subjects }) => {
   return (
-    <div className="bg-[#0B0B0F] p-4 md:p-8 rounded-[2rem] border border-white/5 my-8">
+    <div className="bg-card/80 p-4 md:p-8 rounded-[2rem] border border-white/[0.08] my-8 relative overflow-hidden">
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
       <div className="mb-8">
         <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">University Subjects</h2>
         <p className="text-white/50 text-sm mt-1">Explore all categories in the midnight portal.</p>
