@@ -242,16 +242,16 @@ export function MainLayout({ children }: MainLayoutProps) {
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   return (
-    <div className="flex min-h-screen w-full bg-background selection:bg-primary/20">
+    <div className="flex min-h-screen w-full bg-background selection:bg-primary/25">
       <Sidebar />
-      <main className="flex-1 pb-20 md:pb-0 overflow-x-hidden relative">
+      <main className="flex-1 pb-20 md:pb-0 overflow-x-hidden relative bg-[radial-gradient(ellipse_at_top,hsl(238_85%_65%/0.045),transparent_55%)]">
         {/* Sleek Top Navigation Action Bar */}
         <div ref={topBarRef} className="absolute top-4 right-4 md:top-6 md:right-6 z-[60] flex items-center gap-2.5 animate-fade-in">
           {/* Quick Omnisearch Command Palette Trigger */}
           <button
             onClick={() => setIsCommandOpen(true)}
             aria-label="Search Uni-Verse (Ctrl+K)"
-            className="h-9 nav-glass-bar px-3.5 rounded-2xl flex items-center gap-2 shadow-lg border border-white/10 text-muted-foreground hover:text-foreground text-xs transition-all hover:border-white/20 hover:bg-white/[0.05] cursor-pointer"
+            className="h-9 nav-glass-bar px-3.5 rounded-2xl flex items-center gap-2 shadow-lg border border-white/10 text-muted-foreground hover:text-foreground text-xs transition-all hover:border-white/20 hover:bg-white/[0.05] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Search className="w-3.5 h-3.5 text-primary" />
             <span className="hidden sm:inline font-medium">Search Uni-Verse...</span>
@@ -268,7 +268,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 setIsProfileDropdownOpen(false);
               }}
               aria-label="Campus Notifications"
-              className="w-9 h-9 rounded-2xl nav-glass-bar border border-white/10 hover:border-white/20 flex items-center justify-center text-muted-foreground hover:text-foreground transition-all relative cursor-pointer"
+              className="w-9 h-9 rounded-2xl nav-glass-bar border border-white/10 hover:border-white/20 flex items-center justify-center text-muted-foreground hover:text-foreground transition-all relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
@@ -278,7 +278,8 @@ export function MainLayout({ children }: MainLayoutProps) {
 
             {/* Notification Flyout */}
             {isNotificationsOpen && (
-              <div className="absolute top-12 right-0 w-80 md:w-96 sleek-card border border-white/10 shadow-2xl flex flex-col p-3 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
+              <div className="absolute top-12 right-0 w-80 md:w-96 sleek-card overflow-hidden border border-white/10 shadow-2xl flex flex-col p-3 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
+                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.06]">
                   <div className="flex items-center gap-2">
                     <span className="font-display font-semibold text-xs tracking-tight">Campus Advisories</span>
@@ -302,8 +303,16 @@ export function MainLayout({ children }: MainLayoutProps) {
                   {notifications.map((item) => (
                     <div
                       key={item.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => handleNotificationClick(item)}
-                      className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleNotificationClick(item);
+                        }
+                      }}
+                      className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         item.unread
                           ? "bg-primary/5 border-primary/20 hover:border-primary/40"
                           : "bg-white/[0.02] border-white/5 hover:border-white/10 opacity-75"
@@ -342,7 +351,8 @@ export function MainLayout({ children }: MainLayoutProps) {
               </button>
 
               {isProfileDropdownOpen && (
-                <div className="absolute top-12 right-0 w-80 md:w-[22rem] sleek-card border border-white/10 shadow-2xl flex flex-col p-2 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
+                <div className="absolute top-12 right-0 w-80 md:w-[22rem] sleek-card overflow-hidden border border-white/10 shadow-2xl flex flex-col p-2 z-[70] animate-scale-in origin-top-right bg-card/95 backdrop-blur-2xl">
+                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                   <div className="p-4 flex flex-col items-center relative">
                     <button
                       onClick={() => setIsProfileDropdownOpen(false)}
@@ -390,7 +400,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           ) : (
             <button
               onClick={() => setIsSignInModalOpen(true)}
-              className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-2xl font-semibold text-xs shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 cursor-pointer border border-white/15"
+              className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-2xl font-semibold text-xs shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-1.5 cursor-pointer border border-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <LogIn className="w-3.5 h-3.5" />
               Sign In
@@ -414,8 +424,9 @@ export function MainLayout({ children }: MainLayoutProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-xl animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl overflow-hidden"
+            className="sleek-card relative w-full max-w-xl animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl overflow-hidden"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
             <div className="p-4 border-b border-white/[0.08] flex items-center gap-3">
               <Search className="w-4 h-4 text-primary shrink-0" />
               <input
@@ -430,9 +441,24 @@ export function MainLayout({ children }: MainLayoutProps) {
                 onKeyDown={handleCommandKeyDown}
                 className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none font-medium"
               />
+              {commandQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCommandQuery("");
+                    setSelectedIdx(0);
+                    commandInputRef.current?.focus();
+                  }}
+                  aria-label="Clear command query"
+                  className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
               <button
                 onClick={() => setIsCommandOpen(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                aria-label="Close command palette"
+                className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -516,8 +542,9 @@ export function MainLayout({ children }: MainLayoutProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-md p-6 md:p-8 animate-scale-in relative border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card overflow-hidden w-full max-w-md p-6 md:p-8 animate-scale-in relative border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <button
               aria-label="Close modal"
               onClick={() => setIsSignInModalOpen(false)}
