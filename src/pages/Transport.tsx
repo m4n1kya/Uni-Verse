@@ -345,7 +345,7 @@ const Transport = () => {
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   selectedCategory === category
                     ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/25"
                     : "bg-white/[0.03] text-muted-foreground border-white/10 hover:border-white/20 hover:text-foreground"
@@ -363,8 +363,18 @@ const Transport = () => {
               placeholder="Search by stop or route..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-9 rounded-xl text-xs bg-white/[0.03] border-white/10 focus-visible:ring-primary/40"
+              className="pl-9 pr-8 h-9 rounded-xl text-xs bg-white/[0.03] border-white/10 focus-visible:ring-primary/40"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear transit search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -384,9 +394,10 @@ const Transport = () => {
           {filteredRoutes.map((bus, index) => (
             <div
               key={bus.id}
-              className="sleek-card p-5 animate-fade-in group hover:border-primary/40 transition-all flex flex-col justify-between"
+              className="sleek-card relative overflow-hidden p-5 animate-fade-in group hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between"
               style={{ animationDelay: `${index * 0.08}s` }}
             >
+              <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <div>
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1 pr-2">
@@ -419,7 +430,8 @@ const Transport = () => {
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={(e) => toggleFavorite(bus.id, bus.route, e)}
-                      className="p-1 rounded-lg hover:bg-white/10 text-muted-foreground hover:text-amber-400 transition-colors"
+                      aria-label={favoriteRoutes.includes(bus.id) ? `Unpin ${bus.route}` : `Pin ${bus.route} as favorite`}
+                      className="p-1 rounded-lg hover:bg-white/10 text-muted-foreground hover:text-amber-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       title={favoriteRoutes.includes(bus.id) ? "Unpin Route" : "Pin as Favorite"}
                     >
                       <Star
@@ -488,6 +500,24 @@ const Transport = () => {
               </div>
             </div>
           ))}
+          {filteredRoutes.length === 0 && (
+            <div className="col-span-full py-10 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center space-y-3">
+              <p className="text-muted-foreground text-sm">
+                No bus routes matched {searchQuery ? `"${searchQuery}"` : "the selected filter"} under {selectedCategory}.
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                }}
+                className="rounded-xl text-xs border-white/10 hover:bg-white/[0.06]"
+              >
+                Reset Route Filters
+              </Button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -499,7 +529,8 @@ const Transport = () => {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {cabServices.map((cab) => (
-            <div key={cab.name} className="sleek-card p-5 group hover:border-primary/40 transition-all flex flex-col justify-between">
+            <div key={cab.name} className="sleek-card relative overflow-hidden p-5 group hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between">
+              <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{cab.name}</h3>
