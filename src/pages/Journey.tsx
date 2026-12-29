@@ -353,7 +353,7 @@ const Journey = () => {
           <div className="flex items-center gap-1.5 bg-white/[0.03] p-1.5 rounded-2xl border border-white/10 shrink-0 overflow-x-auto">
             <button
               onClick={() => setRoadmapType("role")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 roadmapType === "role" ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -361,7 +361,7 @@ const Journey = () => {
             </button>
             <button
               onClick={() => setRoadmapType("skill")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 roadmapType === "skill" ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -369,7 +369,7 @@ const Journey = () => {
             </button>
             <button
               onClick={() => setRoadmapType("pinned")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 roadmapType === "pinned" ? "bg-primary text-primary-foreground shadow-md shadow-primary/25" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -386,8 +386,18 @@ const Journey = () => {
             placeholder={`Search ${roadmapType} roadmaps (e.g., ${roadmapType === "role" ? "Frontend, DevOps, AI" : "React, Docker, Python"})...`}
             value={roadmapSearchQuery}
             onChange={(e) => setRoadmapSearchQuery(e.target.value)}
-            className="w-full bg-white/[0.03] border border-white/10 rounded-2xl pl-10 pr-4 py-3 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/50"
+            className="w-full bg-white/[0.03] border border-white/10 rounded-2xl pl-10 pr-10 py-3 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all font-medium text-foreground placeholder:text-muted-foreground/50"
           />
+          {roadmapSearchQuery && (
+            <button
+              type="button"
+              onClick={() => setRoadmapSearchQuery("")}
+              aria-label="Clear roadmap search"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Roadmap Grid */}
@@ -401,9 +411,10 @@ const Journey = () => {
                 href={`https://roadmap.sh/${r.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="sleek-card p-5 hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 group animate-fade-in flex flex-col justify-between relative"
+                className="sleek-card overflow-hidden p-5 hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 group animate-fade-in flex flex-col justify-between relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 style={{ animationDelay: `${(index % 8) * 0.05}s` }}
               >
+                <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                 <div>
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0 shadow-sm">
@@ -445,8 +456,25 @@ const Journey = () => {
             );
           })}
           {filteredRoadmaps.length === 0 && (
-            <div className="col-span-full py-12 text-center text-muted-foreground border border-dashed border-white/10 rounded-2xl bg-white/[0.01] text-xs">
-              No roadmaps found matching "{roadmapSearchQuery}"
+            <div className="col-span-full py-12 text-center text-muted-foreground border border-dashed border-white/10 rounded-2xl bg-white/[0.01] text-xs space-y-3">
+              <p>
+                {roadmapSearchQuery
+                  ? `No roadmaps found matching "${roadmapSearchQuery}"`
+                  : "No pinned roadmaps yet. Pin tracks to quickly access them here."}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setRoadmapSearchQuery("");
+                  if (roadmapType === "pinned" && !roadmapSearchQuery) {
+                    setRoadmapType("role");
+                  }
+                }}
+                className="rounded-xl text-xs border-white/10 hover:bg-white/[0.06]"
+              >
+                {roadmapSearchQuery ? "Clear Search" : "Browse Role Roadmaps"}
+              </Button>
             </div>
           )}
         </div>

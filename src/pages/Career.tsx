@@ -287,7 +287,7 @@ const Career = () => {
               <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
                 <button
                   onClick={() => { setOnlyEligible(!onlyEligible); setCurrentPage(1); }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     onlyEligible
                       ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-sm"
                       : "bg-white/[0.03] border-white/10 text-muted-foreground hover:text-foreground"
@@ -328,7 +328,7 @@ const Career = () => {
                     setSelectedDomain(domain);
                     setCurrentPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     selectedDomain === domain
                       ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/25"
                       : "bg-white/[0.03] text-muted-foreground border-white/10 hover:border-white/20 hover:text-foreground"
@@ -387,8 +387,18 @@ const Career = () => {
                 placeholder="Search company, skill, DSA..."
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-10 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all text-foreground placeholder:text-muted-foreground/50"
+                className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-10 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all text-foreground placeholder:text-muted-foreground/50"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(""); setCurrentPage(1); }}
+                  aria-label="Clear company search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -479,7 +489,8 @@ const Career = () => {
 
                         <button
                           onClick={(e) => toggleShortlist(company.id, company.name, e)}
-                          className={`p-1.5 rounded-xl border transition-all ${
+                          aria-label={isShortlisted ? `Remove ${company.name} from shortlist` : `Shortlist ${company.name}`}
+                          className={`p-1.5 rounded-xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             isShortlisted
                               ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
                               : "bg-white/[0.02] border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/10"
