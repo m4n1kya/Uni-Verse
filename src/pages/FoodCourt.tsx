@@ -336,6 +336,13 @@ const FoodCourt = () => {
       .map((item) => ({ ...item, vendorName: v.name }))
   );
 
+  const filteredChefSpecials = chefSpecials.filter(
+    (item) =>
+      !searchQuery ||
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.vendorName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <>
       <MainLayout>
@@ -371,7 +378,7 @@ const FoodCourt = () => {
                 <button
                   key={filter}
                   onClick={() => setActiveDietFilter(filter)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     activeDietFilter === filter
                       ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/25"
                       : "bg-white/[0.03] text-muted-foreground border-white/10 hover:border-white/20 hover:text-foreground"
@@ -390,8 +397,18 @@ const FoodCourt = () => {
                   placeholder="Search food, snack or dish..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 rounded-xl text-xs bg-white/[0.03] border-white/10 focus-visible:ring-primary/40"
+                  className="pl-9 pr-8 h-9 rounded-xl text-xs bg-white/[0.03] border-white/10 focus-visible:ring-primary/40"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear food search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
               <Button
                 size="sm"
@@ -471,8 +488,21 @@ const FoodCourt = () => {
           </div>
 
           {filteredVendors.length === 0 && (
-            <div className="py-10 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center text-muted-foreground text-sm">
-              No outlets match "{searchQuery}" under {activeDietFilter}.
+            <div className="py-10 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center space-y-3">
+              <p className="text-muted-foreground text-sm">
+                No outlets match {searchQuery ? `"${searchQuery}"` : "this filter"} under {activeDietFilter}.
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveDietFilter("All Items");
+                }}
+                className="rounded-xl text-xs border-white/10 hover:bg-white/[0.06]"
+              >
+                Reset Dining Filters
+              </Button>
             </div>
           )}
         </div>
@@ -483,19 +513,14 @@ const FoodCourt = () => {
             <h2 className="font-display font-bold text-xl tracking-tight">Today's Chef Specials 🔥</h2>
             <span className="text-xs text-muted-foreground font-medium">Freshly Prepared</span>
           </div>
-          <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-hide">
-            {chefSpecials
-              .filter(
-                (item) =>
-                  !searchQuery ||
-                  item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                  item.vendorName.toLowerCase().includes(searchQuery.toLowerCase())
-              )
-              .map((item) => (
+          {filteredChefSpecials.length > 0 ? (
+            <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-hide">
+              {filteredChefSpecials.map((item) => (
                 <div
                   key={`${item.vendorName}-${item.id}`}
-                  className="sleek-card p-4 min-w-[230px] shrink-0 hover:border-primary/40 transition-all flex flex-col justify-between"
+                  className="sleek-card relative overflow-hidden p-4 min-w-[230px] shrink-0 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 group flex flex-col justify-between"
                 >
+                  <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="glass-pill text-[10px] font-semibold text-primary">
@@ -513,7 +538,7 @@ const FoodCourt = () => {
                         {item.diet === "veg" ? "VEG" : item.diet === "non-veg" ? "NON-VEG" : "DRINK"}
                       </span>
                     </div>
-                    <h3 className="font-semibold text-sm mt-1">{item.name}</h3>
+                    <h3 className="font-semibold text-sm mt-1 group-hover:text-primary transition-colors">{item.name}</h3>
                   </div>
                   <div className="flex items-center justify-between mt-3 pt-2 border-t border-white/[0.04]">
                     <span className="font-bold text-primary text-base">₹{item.price}</span>
@@ -527,7 +552,12 @@ const FoodCourt = () => {
                   </div>
                 </div>
               ))}
-          </div>
+            </div>
+          ) : (
+            <div className="py-8 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center text-xs text-muted-foreground">
+              No chef specials match {searchQuery ? `"${searchQuery}"` : "the selected diet filter"} under {activeDietFilter}.
+            </div>
+          )}
         </div>
 
         {/* Floating Cart Pill */}
