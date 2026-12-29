@@ -251,8 +251,18 @@ const Faculty = () => {
                 placeholder="Search faculty by professor name, cabin number (e.g. AB2), or specialization..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-11 rounded-2xl bg-white/[0.03] border-white/10 text-xs md:text-sm focus-visible:ring-primary/40 font-medium"
+                className="pl-10 pr-9 h-11 rounded-2xl bg-white/[0.03] border-white/10 text-xs md:text-sm focus-visible:ring-primary/40 font-medium"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear faculty search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
             <Button
               size="sm"
@@ -281,7 +291,7 @@ const Faculty = () => {
                 <button
                   key={dept}
                   onClick={() => setSelectedDept(dept)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     selectedDept === dept
                       ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/25"
                       : "bg-white/[0.03] text-muted-foreground border-white/10 hover:border-white/20 hover:text-foreground"
@@ -374,7 +384,7 @@ const Faculty = () => {
                 <div className="mt-4 pt-3 border-t border-white/[0.04] flex items-center justify-between text-xs">
                   <button
                     onClick={(e) => handleCopyEmail(faculty.email, e)}
-                    className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     title={`Copy ${faculty.email}`}
                   >
                     {copiedEmail === faculty.email ? (
@@ -394,8 +404,21 @@ const Faculty = () => {
           </div>
 
           {filteredFaculty.length === 0 && (
-            <div className="py-12 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center text-muted-foreground text-sm">
-              No faculty members found matching "{searchQuery}".
+            <div className="py-12 border border-dashed rounded-2xl border-white/10 bg-white/[0.01] text-center space-y-3">
+              <p className="text-muted-foreground text-sm">
+                No faculty members found matching {searchQuery ? `"${searchQuery}"` : "this filter"}{selectedDept !== "All" ? ` in ${selectedDept}` : ""}.
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedDept("All");
+                }}
+                className="rounded-xl text-xs border-white/10 hover:bg-white/[0.06]"
+              >
+                Reset Faculty Filters
+              </Button>
             </div>
           )}
         </div>
@@ -412,8 +435,9 @@ const Faculty = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6">
               {/* Close button */}
               <div className="flex justify-between items-center mb-2">
