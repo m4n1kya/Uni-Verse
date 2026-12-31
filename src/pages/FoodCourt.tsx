@@ -587,8 +587,9 @@ const FoodCourt = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-lg max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-lg max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -601,8 +602,9 @@ const FoodCourt = () => {
                   </p>
                 </div>
                 <button
+                  aria-label="Close outlet menu"
                   onClick={() => setSelectedVendor(null)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -675,15 +677,17 @@ const FoodCourt = () => {
                           {cartItem ? (
                             <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl p-1">
                               <button
+                                aria-label={`Decrease quantity of ${item.name}`}
                                 onClick={() => removeFromCart(item, selectedVendor.name)}
-                                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-foreground transition-colors"
+                                className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               >
                                 <Minus className="w-3.5 h-3.5" />
                               </button>
                               <span className="text-xs font-bold px-2">{cartItem.quantity}</span>
                               <button
+                                aria-label={`Increase quantity of ${item.name}`}
                                 onClick={() => addToCart(item, selectedVendor.name)}
-                                className="w-7 h-7 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center transition-colors"
+                                className="w-7 h-7 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                               </button>
@@ -731,8 +735,9 @@ const FoodCourt = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-md animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -740,8 +745,9 @@ const FoodCourt = () => {
                   <p className="text-xs text-muted-foreground mt-0.5">Contactless token issuance</p>
                 </div>
                 <button
+                  aria-label="Close express checkout"
                   onClick={() => setShowPayment(false)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -773,8 +779,9 @@ const FoodCourt = () => {
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-primary">₹{c.item.price * c.quantity}</span>
                       <button
+                        aria-label={`Remove ${c.item.name} from checkout`}
                         onClick={() => removeFromCart(c.item, c.vendorName)}
-                        className="text-muted-foreground hover:text-rose-400 p-1"
+                        className="text-muted-foreground hover:text-rose-400 p-1 rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -800,8 +807,17 @@ const FoodCourt = () => {
                 ].map((method) => (
                   <div
                     key={method}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedPaymentMethod === method}
                     onClick={() => setSelectedPaymentMethod(method)}
-                    className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedPaymentMethod(method);
+                      }
+                    }}
+                    className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       selectedPaymentMethod === method
                         ? "border-primary bg-primary/10 shadow-sm"
                         : "border-white/10 bg-white/[0.02] hover:border-white/20"
@@ -839,8 +855,9 @@ const FoodCourt = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-md animate-scale-in border border-primary/30 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-md animate-scale-in border border-primary/30 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent pointer-events-none" />
             <div className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center gap-2">
@@ -853,8 +870,9 @@ const FoodCourt = () => {
                   </div>
                 </div>
                 <button
+                  aria-label="Close order receipt"
                   onClick={() => setConfirmedOrder(null)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -938,8 +956,9 @@ const FoodCourt = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6">
               <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2.5">
@@ -954,8 +973,9 @@ const FoodCourt = () => {
                   </div>
                 </div>
                 <button
+                  aria-label="Close order history"
                   onClick={() => setShowHistoryModal(false)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
