@@ -45,10 +45,13 @@ export function BottomNav() {
               className={cn(
                 "flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-all duration-200 relative min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 isActive
-                  ? "text-primary font-semibold bg-primary/10 border border-primary/20"
+                  ? "text-primary font-semibold bg-primary/10 border border-primary/20 shadow-sm shadow-primary/15"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
+              {isActive && (
+                <span className="absolute -top-0.5 w-4 h-[2px] rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
+              )}
               <item.icon className={cn("w-[18px] h-[18px] transition-transform duration-200", isActive && "scale-105 drop-shadow-[0_0_8px_hsl(var(--primary)/0.6)]")} />
               <span className="text-[10px] font-medium tracking-tight">{item.label}</span>
             </Link>

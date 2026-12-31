@@ -94,6 +94,9 @@ export function Sidebar() {
                   : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
               )}
             >
+              {isActive && !collapsed && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
+              )}
               <item.icon
                 className={cn(
                   "w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110",
@@ -122,9 +125,9 @@ export function Sidebar() {
       {!collapsed ? (
         <div className="px-3 py-2 mx-3 mb-2 rounded-xl bg-muted/30 border border-white/5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            <span className="status-dot-pulse">
+              <span className="bg-emerald-400" />
+              <span className="bg-emerald-500" />
             </span>
             <span className="text-[11px] font-medium text-muted-foreground">Campus Network</span>
           </div>
@@ -132,9 +135,9 @@ export function Sidebar() {
         </div>
       ) : (
         <div className="mx-auto mb-2 p-2 rounded-xl bg-muted/30 border border-white/5" title="Campus Network: GPS Telemetry Online">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          <span className="status-dot-pulse">
+            <span className="bg-emerald-400" />
+            <span className="bg-emerald-500" />
           </span>
         </div>
       )}
