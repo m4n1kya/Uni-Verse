@@ -445,8 +445,9 @@ const Faculty = () => {
                   Academic Profile
                 </span>
                 <button
+                  aria-label="Close faculty profile"
                   onClick={() => setSelectedFaculty(null)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -493,8 +494,9 @@ const Faculty = () => {
                         </a>
                       </div>
                       <button
+                        aria-label={`Copy ${selectedFaculty.email}`}
                         onClick={(e) => handleCopyEmail(selectedFaculty.email, e)}
-                        className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 text-muted-foreground hover:text-foreground border border-white/10 transition-colors"
+                        className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/10 text-muted-foreground hover:text-foreground border border-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         title="Copy Email"
                       >
                         {copiedEmail === selectedFaculty.email ? (
@@ -594,8 +596,17 @@ const Faculty = () => {
                       {consultationSlots.map((slot) => (
                         <div
                           key={slot}
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={selectedSlot === slot}
                           onClick={() => setSelectedSlot(slot)}
-                          className={`p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all ${
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedSlot(slot);
+                            }
+                          }}
+                          className={`p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                             selectedSlot === slot
                               ? "border-primary bg-primary/10 text-primary font-semibold"
                               : "border-white/10 bg-white/[0.02] text-muted-foreground hover:border-white/20 hover:text-foreground"
@@ -643,8 +654,9 @@ const Faculty = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6">
               <div className="flex justify-between items-center mb-5 pb-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2.5">
@@ -659,8 +671,9 @@ const Faculty = () => {
                   </div>
                 </div>
                 <button
+                  aria-label="Close consultations schedule"
                   onClick={() => setShowAppointmentsModal(false)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
