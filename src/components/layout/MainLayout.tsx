@@ -122,6 +122,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const [commandQuery, setCommandQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const commandInputRef = useRef<HTMLInputElement>(null);
+  const commandListRef = useRef<HTMLDivElement>(null);
   const topBarRef = useRef<HTMLDivElement>(null);
 
   // Notification Center State
@@ -171,6 +172,12 @@ export function MainLayout({ children }: MainLayoutProps) {
       setTimeout(() => commandInputRef.current?.focus(), 50);
     }
   }, [isCommandOpen]);
+
+  useEffect(() => {
+    if (!isCommandOpen) return;
+    const activeItem = commandListRef.current?.children[selectedIdx] as HTMLElement | undefined;
+    activeItem?.scrollIntoView({ block: "nearest" });
+  }, [selectedIdx, isCommandOpen]);
 
   const filteredCommands = defaultCommands.filter((cmd) =>
     cmd.title.toLowerCase().includes(commandQuery.toLowerCase()) ||
@@ -268,6 +275,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 setIsProfileDropdownOpen(false);
               }}
               aria-label="Campus Notifications"
+              aria-expanded={isNotificationsOpen}
               className="w-9 h-9 rounded-2xl nav-glass-bar border border-white/10 hover:border-white/20 flex items-center justify-center text-muted-foreground hover:text-foreground transition-all relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Bell className="w-4 h-4" />
@@ -341,6 +349,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             <div className="relative">
               <button
                 aria-label="Toggle profile menu"
+                aria-expanded={isProfileDropdownOpen}
                 onClick={() => {
                   setIsProfileDropdownOpen(!isProfileDropdownOpen);
                   setIsNotificationsOpen(false);
@@ -464,10 +473,18 @@ export function MainLayout({ children }: MainLayoutProps) {
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1 scrollbar-hide">
+            <div
+              ref={commandListRef}
+              role="listbox"
+              aria-label="Command palette results"
+              className="max-h-80 overflow-y-auto p-2 space-y-1 scrollbar-hide"
+            >
               {filteredCommands.map((cmd, i) => (
                 <div
                   key={cmd.id}
+                  role="option"
+                  aria-selected={selectedIdx === i}
+                  onMouseEnter={() => setSelectedIdx(i)}
                   onClick={() => executeCommand(cmd)}
                   className={`p-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${
                     selectedIdx === i
