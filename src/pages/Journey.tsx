@@ -533,11 +533,20 @@ const Journey = () => {
                   {/* Content Card */}
                   <div className={`ml-20 md:ml-0 md:w-[calc(50%-3rem)] ${index % 2 === 0 ? "" : "md:mr-auto"}`}>
                     <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => setSelectedYear(year)}
-                      className={`sleek-card p-6 cursor-pointer hover:border-primary/40 transition-all ${
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedYear(year);
+                        }
+                      }}
+                      className={`sleek-card relative overflow-hidden p-6 cursor-pointer hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         isYearDone ? "border-l-4 border-l-primary" : ""
                       }`}
                     >
+                      <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-2xl font-display font-bold gradient-text">
                           Year {year.year}
@@ -597,8 +606,9 @@ const Journey = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-2xl max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-2xl max-h-[82vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -611,8 +621,9 @@ const Journey = () => {
                   <p className="text-xs text-muted-foreground mt-0.5">{selectedYear.theme}</p>
                 </div>
                 <button
+                  aria-label="Close milestone inspector"
                   onClick={() => setSelectedYear(null)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -635,8 +646,17 @@ const Journey = () => {
                     return (
                       <div
                         key={subject}
+                        role="checkbox"
+                        tabIndex={0}
+                        aria-checked={isChecked}
                         onClick={() => toggleMilestone(key, subject)}
-                        className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between cursor-pointer transition-all ${
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            toggleMilestone(key, subject);
+                          }
+                        }}
+                        className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           isChecked
                             ? "bg-primary/10 border-primary/30 text-foreground"
                             : "bg-white/[0.02] border-white/5 text-muted-foreground hover:border-white/10 hover:text-foreground"
@@ -688,8 +708,17 @@ const Journey = () => {
                     return (
                       <div
                         key={cert}
+                        role="checkbox"
+                        tabIndex={0}
+                        aria-checked={isChecked}
                         onClick={() => toggleMilestone(key, cert)}
-                        className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between cursor-pointer transition-all ${
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            toggleMilestone(key, cert);
+                          }
+                        }}
+                        className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           isChecked
                             ? "bg-accent/10 border-accent/30 text-foreground"
                             : "bg-white/[0.02] border-white/5 text-muted-foreground hover:border-white/10 hover:text-foreground"
