@@ -548,9 +548,10 @@ const Career = () => {
           {!showAll && totalPages > 1 && (
             <div className="flex items-center justify-center gap-3 mt-8 pt-6 border-t border-white/[0.06]">
               <button
+                aria-label="Previous page"
                 onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
-                className="p-2 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="p-2 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <ChevronLeft className="w-4 h-4 text-muted-foreground" />
               </button>
@@ -560,9 +561,10 @@ const Career = () => {
                 <span className="text-muted-foreground">of {totalPages}</span>
               </div>
               <button
+                aria-label="Next page"
                 onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                 disabled={currentPage === totalPages}
-                className="p-2 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="p-2 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <ChevronRight className="w-4 h-4 text-muted-foreground" />
               </button>
@@ -582,14 +584,16 @@ const Career = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-10" />
             {/* Modal Header */}
             <div className={`p-6 bg-gradient-to-r ${selectedCompany.color} bg-opacity-10 border-b border-white/10 relative`}>
               <div className="absolute top-4 right-4 flex items-center gap-1.5">
                 <button
+                  aria-label={shortlist.includes(selectedCompany.id) ? `Remove ${selectedCompany.name} from shortlist` : `Bookmark ${selectedCompany.name}`}
                   onClick={() => toggleShortlist(selectedCompany.id, selectedCompany.name)}
-                  className={`p-1.5 rounded-xl border transition-all ${
+                  className={`p-1.5 rounded-xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     shortlist.includes(selectedCompany.id)
                       ? "bg-amber-500/20 border-amber-500/40 text-amber-400"
                       : "bg-white/10 border-white/10 text-muted-foreground hover:text-foreground"
@@ -603,8 +607,9 @@ const Career = () => {
                   )}
                 </button>
                 <button
+                  aria-label="Close company details"
                   onClick={() => setSelectedCompany(null)}
-                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -636,7 +641,7 @@ const Career = () => {
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-white/[0.08]">
+            <div role="tablist" aria-label="Company details sections" className="flex border-b border-white/[0.08]">
               {[
                 { id: "overview", label: "Overview", icon: Star },
                 { id: "timeline", label: "Hiring Rounds", icon: Layers },
@@ -644,8 +649,10 @@ const Career = () => {
               ].map((tab) => (
                 <button
                   key={tab.id}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                     activeTab === tab.id
                       ? "border-b-2 border-primary text-primary bg-primary/5"
                       : "text-muted-foreground hover:text-foreground"
