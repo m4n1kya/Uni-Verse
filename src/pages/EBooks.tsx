@@ -1073,8 +1073,9 @@ const EBooks = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-card w-full max-w-2xl max-h-[80vh] overflow-y-auto animate-scale-in"
+              className="sleek-card relative overflow-hidden w-full max-w-2xl max-h-[80vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
             >
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
               <div className="p-6">
                 <div className="flex justify-between items-start mb-6">
                   <div>
@@ -1082,15 +1083,16 @@ const EBooks = () => {
                     <p className="text-muted-foreground">{selectedBook.code || selectedBook.author}</p>
                   </div>
                   <button
+                    aria-label="Close courseware details"
                     onClick={() => handleSelectBook(null)}
-                    className="p-2 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+                    className="p-2 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Action Tabs */}
-                <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+                <div role="tablist" aria-label="Courseware sections" className="flex gap-2 mb-6 overflow-x-auto pb-2">
                   {[
                     { id: "Notes", icon: FileText, label: "Notes" },
                     { id: "Questions", icon: BookOpen, label: "Questions" },
@@ -1098,6 +1100,8 @@ const EBooks = () => {
                   ].map((action) => (
                     <Button
                       key={action.id}
+                      role="tab"
+                      aria-selected={activeTab === action.id}
                       variant={activeTab === action.id ? "default" : "outline"}
                       onClick={() => setActiveTab(action.id)}
                       className="flex items-center gap-2 shrink-0"
@@ -1132,8 +1136,18 @@ const EBooks = () => {
                               placeholder="Filter units..."
                               value={moduleSearch}
                               onChange={(e) => setModuleSearch(e.target.value)}
-                              className="w-full bg-white/[0.04] border border-white/10 rounded-lg pl-8 pr-2 py-1 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                              className="w-full bg-white/[0.04] border border-white/10 rounded-lg pl-8 pr-6 py-1 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
                             />
+                            {moduleSearch && (
+                              <button
+                                type="button"
+                                aria-label="Clear unit filter"
+                                onClick={() => setModuleSearch("")}
+                                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground hover:text-foreground cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1201,8 +1215,18 @@ const EBooks = () => {
                               placeholder="Filter PYQs..."
                               value={moduleSearch}
                               onChange={(e) => setModuleSearch(e.target.value)}
-                              className="w-full bg-white/[0.04] border border-white/10 rounded-lg pl-8 pr-2 py-1 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                              className="w-full bg-white/[0.04] border border-white/10 rounded-lg pl-8 pr-6 py-1 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
                             />
+                            {moduleSearch && (
+                              <button
+                                type="button"
+                                aria-label="Clear PYQ filter"
+                                onClick={() => setModuleSearch("")}
+                                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground hover:text-foreground cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1313,12 +1337,14 @@ const EBooks = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="glass-card w-full max-w-3xl max-h-[80vh] overflow-y-auto animate-scale-in flex flex-col"
+              className="sleek-card relative overflow-hidden w-full max-w-3xl max-h-[80vh] overflow-y-auto animate-scale-in flex flex-col border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
             >
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
               <div className="p-6 md:p-8 bg-gradient-to-r from-primary/10 to-transparent border-b border-white/5 relative">
                 <button
+                  aria-label="Close faculty courses"
                   onClick={() => handleSelectFaculty(null)}
-                  className="absolute top-4 right-4 p-2 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+                  className="absolute top-4 right-4 p-2 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
