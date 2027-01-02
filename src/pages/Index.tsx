@@ -244,7 +244,7 @@ const Index = () => {
                 onClick={() =>
                   window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))
                 }
-                className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-primary/15 border border-white/10 hover:border-primary/30 text-muted-foreground hover:text-primary transition-all cursor-pointer flex items-center gap-1.5"
+                className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-primary/15 border border-white/10 hover:border-primary/30 text-muted-foreground hover:text-primary transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Open Quick Command Palette"
               >
                 <span>Quick Jump</span>
@@ -461,8 +461,9 @@ const Index = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sleek-card w-full max-w-2xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
+            className="sleek-card relative overflow-hidden w-full max-w-2xl max-h-[85vh] overflow-y-auto animate-scale-in border border-white/10 shadow-2xl bg-card/95 backdrop-blur-2xl"
           >
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
             <div className="p-6 md:p-8">
               <div className="flex justify-between items-start mb-6">
                 <div>
@@ -470,8 +471,9 @@ const Index = () => {
                   <p className="text-muted-foreground mt-1 text-sm">Unified Campus Living & Learning Operating System</p>
                 </div>
                 <button
+                  aria-label="Close platform overview"
                   onClick={() => setShowLearnMore(false)}
-                  className="p-2 rounded-xl hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-2 rounded-xl hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
